@@ -27,6 +27,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   settings: "Settings",
 };
 
+const NON_ROUTABLE_SEGMENTS = new Set(["company", "hr", "manager", "employee"]);
+
 export function Breadcrumbs() {
   const pathname = usePathname();
   const { roleInfo } = useRole();
@@ -58,8 +60,10 @@ export function Breadcrumbs() {
           return (
             <li key={href} className="inline-flex items-center gap-1.5">
               <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
-              {isLast ? (
-                <span className="font-semibold text-slate-900 capitalize">{label}</span>
+              {isLast || NON_ROUTABLE_SEGMENTS.has(seg) ? (
+                <span className={isLast ? "font-semibold text-slate-900 capitalize" : "text-slate-500 capitalize"}>
+                  {label}
+                </span>
               ) : (
                 <Link
                   href={href}

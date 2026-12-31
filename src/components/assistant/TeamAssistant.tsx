@@ -165,7 +165,7 @@ export function TeamAssistant() {
       const firstName = parts[0] || "Jordan";
       const lastName = parts.slice(1).join(" ") || "Taylor";
 
-      const roleMatch = extractQuotedOrAfter(prompt, /\bas\s+(?:a|an)?\s*([^,]+?)(?:\s+in\b|$)/i);
+      const roleMatch = extractQuotedOrAfter(prompt, /\bas\s+(?:(?:a|an)\s+)?([^,]+?)(?:\s+in\b|$)/i);
       const jobTitle = roleMatch || "Team Specialist";
 
       const deptMatch = extractQuotedOrAfter(prompt, /\bin\s+([A-Za-z &]+)$/i);

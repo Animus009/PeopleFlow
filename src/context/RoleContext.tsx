@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useState, useCallback, useMemo, useSyncExternalStore } from "react";
 import type {
   AnnouncementItem,
   AuditLogEntry,
@@ -44,29 +44,6 @@ interface RoleContextValue {
 
 const RoleContext = createContext<RoleContextValue | null>(null);
 
-function loadInitialRole(): PlatformRole {
-  if (typeof window === "undefined") return "company_owner";
-  try {
-    const saved = window.localStorage.getItem(ROLE_STORAGE_KEY) as PlatformRole | null;
-    if (saved && saved in ROLE_DEFINITIONS) return saved;
-  } catch {
-    // ignore
-  }
-  return "company_owner";
-}
-
-function loadInitialOps(defaultVal: boolean): boolean {
-  if (typeof window === "undefined") return defaultVal;
-  try {
-    const raw = window.localStorage.getItem(OPS_STORAGE_KEY);
-    if (raw === "true") return true;
-    if (raw === "false") return false;
-  } catch {
-    // ignore
-  }
-  return defaultVal;
-}
-
 function loadJson<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
@@ -78,16 +55,47 @@ function loadJson<T>(key: string, fallback: T): T {
   return fallback;
 }
 
+const emptySub = () => () => {};
+
+function subscribeRoleStore(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener("pf-role-change", cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener("pf-role-change", cb);
+  };
+}
+
+function getRoleSnapshot(): PlatformRole {
+  try {
+    const saved = window.localStorage.getItem(ROLE_STORAGE_KEY) as PlatformRole | null;
+    if (saved && saved in ROLE_DEFINITIONS) return saved;
+  } catch {
+    // ignore
+  }
+  return "company_owner";
+}
+
+function getOpsSnapshot(): boolean {
+  try {
+    const raw = window.localStorage.getItem(OPS_STORAGE_KEY);
+    if (raw === "true") return true;
+    if (raw === "false") return false;
+  } catch {
+    // ignore
+  }
+  return ROLE_DEFINITIONS[getRoleSnapshot()].defaultHrOperations;
+}
+
 export function RoleProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRoleState] = useState<PlatformRole>(() => loadInitialRole());
-  const [hasHrOperations, setHasHrOperations] = useState<boolean>(() =>
-    loadInitialOps(ROLE_DEFINITIONS[loadInitialRole()].defaultHrOperations)
-  );
+  const isClient = useSyncExternalStore(emptySub, () => true, () => false);
+  const role = useSyncExternalStore(subscribeRoleStore, getRoleSnapshot, () => "company_owner" as PlatformRole);
+  const hasHrOperations = useSyncExternalStore(subscribeRoleStore, getOpsSnapshot, () => true);
   const [invitations, setInvitations] = useState<InvitationRecord[]>(() =>
-    loadJson(INVITES_STORAGE_KEY, DEMO_INVITATIONS)
+    isClient ? loadJson(INVITES_STORAGE_KEY, DEMO_INVITATIONS) : DEMO_INVITATIONS
   );
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() =>
-    loadJson(AUDIT_STORAGE_KEY, DEMO_AUDIT_LOGS)
+    isClient ? loadJson(AUDIT_STORAGE_KEY, DEMO_AUDIT_LOGS) : DEMO_AUDIT_LOGS
   );
   const [operationsTasks, setOperationsTasks] = useState<OperationsTaskItem[]>(DEMO_OPERATIONS_TASKS);
 
@@ -122,40 +130,37 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setRole = useCallback((nextRole: PlatformRole) => {
-    setRoleState(nextRole);
     const defaultOps = ROLE_DEFINITIONS[nextRole].defaultHrOperations;
-    setHasHrOperations(defaultOps);
     try {
       window.localStorage.setItem(ROLE_STORAGE_KEY, nextRole);
       window.localStorage.setItem(OPS_STORAGE_KEY, String(defaultOps));
+      window.dispatchEvent(new Event("pf-role-change"));
     } catch {
       // ignore
     }
   }, []);
 
   const toggleHrOperations = useCallback(() => {
-    setHasHrOperations((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(OPS_STORAGE_KEY, String(next));
-      } catch {
-        // ignore
-      }
-      const entry: AuditLogEntry = {
-        id: generateId("aud"),
-        actorName: ROLE_DEFINITIONS[role].demoUserName,
-        actorRole: role,
-        action: next
-          ? "Enabled hr_operations specialist permission (demo preview)"
-          : "Disabled hr_operations specialist permission (demo preview)",
-        resource: "permissions",
-        target: ROLE_DEFINITIONS[role].label,
-        severity: "warning",
-        timestamp: new Date().toISOString(),
-      };
-      setAuditLogs((logs) => [entry, ...logs].slice(0, 50));
-      return next;
-    });
+    const next = !getOpsSnapshot();
+    try {
+      window.localStorage.setItem(OPS_STORAGE_KEY, String(next));
+      window.dispatchEvent(new Event("pf-role-change"));
+    } catch {
+      // ignore
+    }
+    const entry: AuditLogEntry = {
+      id: generateId("aud"),
+      actorName: ROLE_DEFINITIONS[role].demoUserName,
+      actorRole: role,
+      action: next
+        ? "Enabled hr_operations specialist permission (demo preview)"
+        : "Disabled hr_operations specialist permission (demo preview)",
+      resource: "permissions",
+      target: ROLE_DEFINITIONS[role].label,
+      severity: "warning",
+      timestamp: new Date().toISOString(),
+    };
+    setAuditLogs((logs) => [entry, ...logs].slice(0, 50));
   }, [role]);
 
   const can = useCallback(

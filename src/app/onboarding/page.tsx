@@ -81,7 +81,7 @@ export default function OnboardingPage() {
       hrOperationsAccess: invRole === "hr_admin" ? invOps : invRole === "company_owner",
     });
 
-    showToast("Invitation queued", "success", `Sent demo invitation to ${invEmail.trim()}.`);
+    showToast("Invitation queued", "success", `Queued invitation for ${invEmail.trim()}.`);
     setInvName("");
     setInvEmail("");
     setInvOps(false);

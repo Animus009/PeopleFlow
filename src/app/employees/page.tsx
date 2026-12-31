@@ -214,7 +214,7 @@ function EmployeesContent({ initialQuery, initialOpenNew }: { initialQuery: stri
         title="Delete employee?"
         message={
           deletingEmployee
-            ? `Are you sure you want to delete ${deletingEmployee.firstName} ${deletingEmployee.lastName} (${deletingEmployee.employeeId})? Their attendance and leave records will also be removed from local demo storage.`
+            ? `Are you sure you want to delete ${deletingEmployee.firstName} ${deletingEmployee.lastName} (${deletingEmployee.employeeId})? Their attendance and leave records will also be removed from your workspace.`
             : ""
         }
         confirmLabel="Delete Employee"
