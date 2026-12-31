@@ -6,13 +6,8 @@ import {
   Sparkles,
   Users,
   CalendarCheck2,
-  ShieldCheck,
-  TrendingUp,
-  Globe2,
-  Clock3,
   Zap,
   Database,
-  Lock,
 } from "lucide-react";
 
 const FEATURE_SPOTLIGHTS = [
@@ -90,13 +85,9 @@ export function AuthShell({
               </p>
             </div>
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium text-indigo-100 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse-soft" />
-            Global HRMS Platform
-          </span>
         </div>
 
-        {/* Headline, Rotating Feature Spotlight & Animated Dashboard Preview */}
+        {/* Headline & Rotating Feature Spotlight */}
         <div className="relative z-10 my-auto py-8 space-y-7">
           <div>
             <h1 className="max-w-xl text-4xl xl:text-[46px] font-extrabold tracking-tight leading-[1.08] text-white">
@@ -106,63 +97,8 @@ export function AuthShell({
               </span>
             </h1>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-indigo-100/80">
-              Unify employee records, attendance, leave approvals, shifts, holidays,
-              and HR documents in one fast, colorful workspace with cloud persistence built in.
+              Manage employees, attendance, leave, shifts, holidays, and documents in one workspace.
             </p>
-          </div>
-
-          {/* Animated Glass Preview Cards */}
-          <div className="grid max-w-xl grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl shadow-2xl animate-float-slow">
-              <div className="flex items-center justify-between">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white">
-                  <Users className="h-4 w-4" />
-                </span>
-                <span className="rounded-full bg-violet-400/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200">
-                  Sample View
-                </span>
-              </div>
-              <p className="mt-3 text-2xl font-bold tabular-nums text-white">9 Modules</p>
-              <p className="text-xs text-indigo-200/80">Integrated HR Suite</p>
-              <div className="mt-3 flex items-end gap-1.5 h-9">
-                {[38, 52, 46, 65, 58, 78, 94].map((h, i) => (
-                  <span
-                    key={i}
-                    className="flex-1 rounded-t-sm bg-gradient-to-t from-violet-500/45 to-sky-300/95 animate-bar-pulse"
-                    style={{
-                      height: `${h}%`,
-                      animationDelay: `${i * 0.18}s`,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl shadow-2xl animate-float-reverse">
-              <div className="flex items-center justify-between">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-emerald-500 text-white">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
-                <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-                  RLS Active
-                </span>
-              </div>
-              <p className="mt-3 text-2xl font-bold tabular-nums text-white">Cloud Sync</p>
-              <p className="text-xs text-indigo-200/80">Saved in Postgres</p>
-              <div className="mt-3 space-y-2">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                  <div className="h-full w-[92%] rounded-full bg-gradient-to-r from-teal-300 to-emerald-400" />
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-indigo-200/80">
-                  <span className="inline-flex items-center gap-1">
-                    <Globe2 className="h-3 w-3" /> Multi-tenant
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock3 className="h-3 w-3" /> 24/7 Access
-                  </span>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Animated Rotating Feature Spotlight */}
@@ -199,23 +135,6 @@ export function AuthShell({
           </div>
         </div>
 
-        {/* Footer highlights */}
-        <div className="relative z-10 border-t border-white/10 pt-4">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[11px] text-indigo-200/75">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              Supabase Postgres + RLS
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-sky-300" />
-              Live HR Analytics
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Globe2 className="h-3.5 w-3.5 text-violet-300" />
-              Multi-timezone Ready
-            </span>
-          </div>
-        </div>
       </aside>
 
       {/* Right Auth Form Column */}
@@ -223,17 +142,13 @@ export function AuthShell({
         <div className="pointer-events-none absolute inset-0 bg-dot-slate opacity-30" />
 
         {/* Mobile brand */}
-        <div className="relative z-10 flex items-center justify-between lg:justify-end">
-          <Link href="/login" className="flex items-center gap-2.5 lg:hidden">
+        <div className="relative z-10 flex items-center lg:hidden">
+          <Link href="/login" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-blue-600 to-teal-500 text-white shadow-sm">
               <Sparkles className="h-4.5 w-4.5" />
             </div>
             <span className="text-base font-bold text-slate-900">PeopleFlow</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 border border-slate-200/80 shadow-2xs">
-            <Lock className="h-3 w-3 text-emerald-600" />
-            Secure Workspace Access
-          </span>
         </div>
 
         <div className="relative z-10 mx-auto my-auto w-full max-w-[410px] py-8">

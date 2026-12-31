@@ -84,8 +84,8 @@ export default function SignupPage() {
 
   return (
     <AuthShell
-      title="Create your workspace"
-      subtitle="Launch a modern HR hub for your company in seconds."
+      title="Create your account"
+      subtitle="Set up your company workspace."
       footer={
         <>
           Already have an account?{" "}
@@ -117,7 +117,7 @@ export default function SignupPage() {
       ) : (
         <form onSubmit={handleSignup} className="space-y-3.5" noValidate>
           {error && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+            <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
               <span>{error}</span>
             </div>
@@ -132,7 +132,6 @@ export default function SignupPage() {
               <input
                 id="full-name"
                 type="text"
-                required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Maya Chen"
@@ -150,7 +149,6 @@ export default function SignupPage() {
               <input
                 id="company"
                 type="text"
-                required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Acme Global Inc."
@@ -161,7 +159,7 @@ export default function SignupPage() {
 
           <div>
             <label htmlFor="signup-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Email address (Gmail or company email)
+              Email address
             </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -169,7 +167,6 @@ export default function SignupPage() {
                 id="signup-email"
                 type="email"
                 autoComplete="email"
-                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@gmail.com or name@company.com"
@@ -188,7 +185,6 @@ export default function SignupPage() {
                 id="signup-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
-                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
