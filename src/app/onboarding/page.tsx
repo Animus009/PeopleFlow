@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
 import { useRole } from "@/context/RoleContext";
 import { useToast } from "@/context/ToastContext";
@@ -99,6 +100,7 @@ export default function OnboardingPage() {
           title="Company Onboarding Wizard"
           description="Set up company profile, regional timezone, HR & employee invitations, and manager assignments."
           badge={<Badge variant="purple" dot>Step {step} of 4</Badge>}
+          actions={<VideoGuideButton videoId="onboarding-wizard" />}
         />
 
         {/* Stepper */}

@@ -1,4 +1,5 @@
 import type { AccentColor } from "@/types";
+import type { PlatformRole } from "@/types/rbac";
 
 export interface VideoScene {
   id: string;
@@ -23,6 +24,8 @@ export interface VideoCourse {
   routeHref: string;
   routeLabel: string;
   summary: string;
+  roles: PlatformRole[];
+  requiresHrOps?: boolean;
   scenes: VideoScene[];
 }
 
@@ -37,6 +40,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/",
     routeLabel: "Open Dashboard",
     summary: "End-to-end tour of the dashboard, all 9 HRMS modules, analytics charts, and the PeopleFlow Team assistant.",
+    roles: ["super_admin", "company_owner", "hr_admin"],
     scenes: [
       {
         id: "pt-1",
@@ -158,6 +162,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/super-admin",
     routeLabel: "Open /super-admin",
     summary: "How platform administrators oversee registered tenants, plans, system health, and support without seeing customer HR data.",
+    roles: ["super_admin"],
     scenes: [
       {
         id: "sa-1",
@@ -225,6 +230,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/company/dashboard",
     routeLabel: "Open /company/dashboard",
     summary: "Complete organization control: company settings, HR/employee invitations, role grants, and security audit trail.",
+    roles: ["company_owner"],
     scenes: [
       {
         id: "co-1",
@@ -292,6 +298,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/onboarding",
     routeLabel: "Open /onboarding",
     summary: "Walk through the 4-step setup wizard: company profile, country & timezone, HR/employee invites, and activation.",
+    roles: ["company_owner", "hr_admin"],
     scenes: [
       {
         id: "ob-1",
@@ -359,6 +366,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/hr/dashboard",
     routeLabel: "Open /hr/dashboard",
     summary: "Run day-to-day workforce operations, attendance analytics, leave queues, documents, and HR reporting.",
+    roles: ["company_owner", "hr_admin"],
     scenes: [
       {
         id: "hr-1",
@@ -426,6 +434,8 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/operations",
     routeLabel: "Open /operations",
     summary: "Understand the permission-controlled specialist workspace for compliance, payroll prep, and restricted employee profiles.",
+    roles: ["company_owner", "hr_admin"],
+    requiresHrOps: true,
     scenes: [
       {
         id: "op-1",
@@ -493,6 +503,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/manager/dashboard",
     routeLabel: "Open /manager/dashboard",
     summary: "How managers track assigned direct reports, team attendance, schedules, and approve team leave requests safely.",
+    roles: ["company_owner", "hr_admin", "manager"],
     scenes: [
       {
         id: "mg-1",
@@ -560,6 +571,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/employee/dashboard",
     routeLabel: "Open /employee/dashboard",
     summary: "Everything employees need: personal profile, leave balances, attendance logs, shifts, holidays, documents, and announcements.",
+    roles: ["company_owner", "hr_admin", "manager", "employee"],
     scenes: [
       {
         id: "em-1",
@@ -627,6 +639,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/",
     routeLabel: "Try Assistant",
     summary: "How to type natural commands and let the built-in PeopleFlow Team assistant execute tasks automatically.",
+    roles: ["super_admin", "company_owner", "hr_admin", "manager", "employee"],
     scenes: [
       {
         id: "ta-1",
@@ -676,6 +689,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/settings",
     routeLabel: "Open Settings",
     summary: "How PeopleFlow isolates 70+ companies with Postgres Row-Level Security, immutable workspace_id triggers, and zero cross-tenant leaks.",
+    roles: ["super_admin", "company_owner"],
     scenes: [
       {
         id: "sr-1",

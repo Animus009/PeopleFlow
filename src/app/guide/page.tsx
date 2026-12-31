@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ChevronDown,
   Search,
@@ -28,6 +29,7 @@ import { Input } from "@/components/ui/Input";
 import { ExplainerPlayer } from "@/components/guide/ExplainerPlayer";
 import { VIDEO_LIBRARY, type VideoCourse } from "@/data/videoLibrary";
 import { useToast } from "@/context/ToastContext";
+import { useRole } from "@/context/RoleContext";
 import { ACCENT_STYLES, cn } from "@/lib/utils";
 
 const CATEGORIES: Array<"All" | VideoCourse["category"]> = [
@@ -131,17 +133,27 @@ const FAQS = [
   },
 ];
 
-export default function GuidePage() {
+function GuideContent({ initialVideoId }: { initialVideoId: string }) {
   const { showToast } = useToast();
-  const [selectedId, setSelectedId] = useState(VIDEO_LIBRARY[0].id);
+  const { role, hasHrOperations } = useRole();
+
+  const roleVideos = VIDEO_LIBRARY.filter(
+    (v) => v.roles.includes(role) && (!v.requiresHrOps || hasHrOperations)
+  );
+  const defaultId =
+    roleVideos.find((v) => v.id === initialVideoId)?.id ||
+    roleVideos[0]?.id ||
+    VIDEO_LIBRARY[0].id;
+
+  const [selectedId, setSelectedId] = useState(defaultId);
   const [category, setCategory] = useState<"All" | VideoCourse["category"]>("All");
   const [search, setSearch] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const selectedCourse =
-    VIDEO_LIBRARY.find((c) => c.id === selectedId) || VIDEO_LIBRARY[0];
+    roleVideos.find((c) => c.id === selectedId) || roleVideos[0] || VIDEO_LIBRARY[0];
 
-  const filteredVideos = VIDEO_LIBRARY.filter(
+  const filteredVideos = roleVideos.filter(
     (v) => category === "All" || v.category === category
   );
 
@@ -166,10 +178,10 @@ export default function GuidePage() {
     <div className="space-y-8 animate-fade-in">
       <PageHeader
         title="Video Library, Guide & FAQ"
-        description="Complete narrated walkthrough videos for every role dashboard, specialist workspace, security layer, and HR module."
+        description="Dedicated walkthrough videos tailored to your active role and workspace."
         badge={
           <Badge variant="purple" dot>
-            {VIDEO_LIBRARY.length} Walkthrough Videos
+            {roleVideos.length} Relevant Videos
           </Badge>
         }
         actions={
@@ -199,7 +211,7 @@ export default function GuidePage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-display text-xl font-extrabold text-slate-900 tracking-tight">
-              All Explanation Videos ({VIDEO_LIBRARY.length})
+              Dedicated Videos ({roleVideos.length})
             </h2>
             <p className="text-sm text-slate-500">
               Click any guide below to load and play it in the main video player above.
@@ -404,5 +416,19 @@ export default function GuidePage() {
         </div>
       </Card>
     </div>
+  );
+}
+
+function GuideRouteInner() {
+  const searchParams = useSearchParams();
+  const videoId = searchParams.get("video") || "";
+  return <GuideContent key={videoId} initialVideoId={videoId} />;
+}
+
+export default function GuidePage() {
+  return (
+    <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-white" />}>
+      <GuideRouteInner />
+    </Suspense>
   );
 }

@@ -19,6 +19,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge, getAttendanceStatusVariant, getLeaveStatusVariant } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
 import { useRole } from "@/context/RoleContext";
 import { formatDate } from "@/lib/utils";
@@ -63,12 +64,15 @@ export default function EmployeeDashboardPage() {
           description="Your personal self-service hub for attendance, leave balances, schedule, holidays, documents, and announcements."
           badge={<Badge variant="coral" dot>Self-Service Scope</Badge>}
           actions={
-            <Link href="/leave?action=new">
-              <Button>
-                <CalendarOff className="h-4 w-4" />
-                Request Leave
-              </Button>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <VideoGuideButton videoId="employee-guide" />
+              <Link href="/leave?action=new">
+                <Button>
+                  <CalendarOff className="h-4 w-4" />
+                  Request Leave
+                </Button>
+              </Link>
+            </div>
           }
         />
 

@@ -17,6 +17,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import { AttendanceChart } from "@/components/dashboard/AttendanceChart";
 import { PendingLeaves } from "@/components/dashboard/PendingLeaves";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
@@ -55,16 +56,19 @@ export default function HrDashboardPage() {
           description="Workforce operations, onboarding, leave approvals, attendance, policies, and HR reports."
           badge={<Badge variant="teal" dot>HR Admin Workspace</Badge>}
           actions={
-            hasHrOperations ? (
-              <Link href="/operations">
-                <Button>
-                  <Briefcase className="h-4 w-4" />
-                  Open HR Operations
-                </Button>
-              </Link>
-            ) : (
-              <Badge variant="neutral">HR Operations Restricted</Badge>
-            )
+            <div className="flex flex-wrap items-center gap-2">
+              <VideoGuideButton videoId="hr-admin" />
+              {hasHrOperations ? (
+                <Link href="/operations">
+                  <Button>
+                    <Briefcase className="h-4 w-4" />
+                    Open HR Operations
+                  </Button>
+                </Link>
+              ) : (
+                <Badge variant="neutral">HR Operations Restricted</Badge>
+              )}
+            </div>
           }
         />
 

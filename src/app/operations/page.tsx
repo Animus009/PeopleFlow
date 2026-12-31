@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import { useRole } from "@/context/RoleContext";
 import { ROLE_DEFINITIONS } from "@/lib/rbac";
 
@@ -35,6 +36,7 @@ export default function OperationsPage() {
           title="HR Operations Specialist Workspace"
           description="Permission-controlled operational workflows for compliance, payroll preparation, and restricted HR records."
           badge={<Badge variant="purple" dot>hr_operations Granted</Badge>}
+          actions={<VideoGuideButton videoId="hr-operations" />}
         />
 
         <div className="flex items-start gap-3 rounded-2xl border border-fuchsia-200/80 bg-gradient-to-r from-fuchsia-50 to-violet-50/70 px-4 py-3.5 text-xs text-fuchsia-950">

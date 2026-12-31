@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge, getAttendanceStatusVariant, getEmployeeStatusVariant } from "@/components/ui/Badge";
+import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
@@ -65,6 +66,7 @@ export default function ManagerDashboardPage() {
           title="Manager Dashboard"
           description="Manage your assigned direct reports, team attendance, schedules, and leave approvals."
           badge={<Badge variant="amber" dot>Team Scope Only</Badge>}
+          actions={<VideoGuideButton videoId="manager-guide" />}
         />
 
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">

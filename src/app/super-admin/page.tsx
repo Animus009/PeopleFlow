@@ -26,6 +26,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
+import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import {
   DEMO_PLATFORM_TENANTS,
   DEMO_PLATFORM_USAGE_SERIES,
@@ -67,6 +68,7 @@ export default function SuperAdminPage() {
           title="Super Admin — Platform Governance"
           description="Monitor tenant registrations, subscription plans, system health, and support operations."
           badge={<Badge variant="purple" dot>Demo Platform Data</Badge>}
+          actions={<VideoGuideButton videoId="super-admin" />}
         />
 
         {/* Strict Isolation Banner */}

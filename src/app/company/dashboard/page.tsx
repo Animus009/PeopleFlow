@@ -18,6 +18,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import { GrowthChart } from "@/components/dashboard/GrowthChart";
 import { DepartmentChart } from "@/components/dashboard/DepartmentChart";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
@@ -45,6 +46,7 @@ export default function CompanyDashboardPage() {
           badge={<Badge variant="blue" dot>Owner Scope · Full Org</Badge>}
           actions={
             <>
+              <VideoGuideButton videoId="company-owner" />
               <Link href="/settings">
                 <Button variant="secondary">
                   <Settings className="h-4 w-4" />
