@@ -28,10 +28,12 @@ export function RoleGuard({
   const { role, roleInfo, hasHrOperations, isPlatformStaff, platformRole, can, setRole, toggleHrOperations } = useRole();
 
   const isTechTeam = platformRole === "technical_team" || role === "technical_team";
+  const isSuperAdminOnly = allowedRoles.length === 1 && allowedRoles[0] === "super_admin";
   const platformBypass =
-    isTechTeam ||
+    (!isSuperAdminOnly && isTechTeam) ||
     (isPlatformStaff &&
-      (allowedRoles.includes("super_admin") || allowedRoles.includes("technical_team")));
+      !isTechTeam &&
+      allowedRoles.includes("super_admin"));
   const roleAllowed = allowedRoles.includes(role) || platformBypass;
   const opsAllowed = platformBypass || !requiresHrOperations || hasHrOperations;
   const resourceAllowed =

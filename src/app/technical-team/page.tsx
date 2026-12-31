@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Modal } from "@/components/ui/Modal";
+import { TechFixBot } from "@/components/assistant/TechFixBot";
 import { DEMO_PLATFORM_TENANTS, DEMO_SUPPORT_TICKETS } from "@/data/rbacSeed";
 import { DASHBOARD_AREA_OPTIONS, getDashboardAreaLabel } from "@/lib/rbac";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
@@ -61,7 +62,8 @@ function TechnicalTeamConsole() {
   const paramCompany = searchParams.get("company");
   const paramArea = searchParams.get("area");
 
-  const { auditLogs, logAudit, isPlatformStaff, platformRole, startInspectingCompany } = useRole();
+  const { auditLogs, logAudit, role, isPlatformStaff, platformRole, startInspectingCompany } = useRole();
+  const isTechTeam = platformRole === "technical_team" || role === "technical_team";
   const { showToast } = useToast();
 
   const [liveTenants, setLiveTenants] = useState<PlatformTenantSummary[]>([]);
@@ -238,6 +240,36 @@ function TechnicalTeamConsole() {
       "info"
     );
     showToast("Ticket updated", "success", `${ticket.id} marked as ${nextStatus}.`);
+  };
+
+  const resolveTicketsBatch = async (ticketsToResolve: PlatformSupportTicket[]) => {
+    const keys = new Set(ticketsToResolve.map((t) => `${t.dbId ?? t.id}-${t.id}`));
+    setTickets((prev) =>
+      prev.map((t) =>
+        keys.has(`${t.dbId ?? t.id}-${t.id}`) ? { ...t, status: "Resolved" as const } : t
+      )
+    );
+
+    if (isSupabaseConfigured() && isPlatformStaff) {
+      const dbIds = ticketsToResolve.map((t) => t.dbId).filter((id): id is string => Boolean(id));
+      if (dbIds.length > 0) {
+        try {
+          const supabase = createSupabaseClient();
+          await supabase
+            .from("support_access_logs")
+            .update({ status: "Closed" })
+            .in("id", dbIds);
+        } catch {
+          // UI update already applied
+        }
+      }
+    }
+
+    showToast(
+      "Auto-Fix complete",
+      "success",
+      `Resolved ${ticketsToResolve.length} open ${ticketsToResolve.length === 1 ? "issue" : "issues"}.`
+    );
   };
 
   const handleOpenDashboard = (tenant: PlatformTenantSummary, areaValue: string) => {
@@ -485,6 +517,25 @@ function TechnicalTeamConsole() {
             })}
           </div>
         </Card>
+
+        {isTechTeam && (
+          <TechFixBot
+            companies={allCompanies}
+            tickets={tickets}
+            onResolveTickets={resolveTicketsBatch}
+            onOpenDashboard={handleOpenDashboard}
+            onLogAction={(companyName, areaLabel, resolvedCount) =>
+              logAudit(
+                resolvedCount > 0
+                  ? `Tech Fix Bot resolved ${resolvedCount} issue(s) in ${areaLabel}`
+                  : `Tech Fix Bot diagnosed ${areaLabel}`,
+                "platform_support",
+                companyName,
+                "info"
+              )
+            }
+          />
+        )}
 
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Ticket Queue */}

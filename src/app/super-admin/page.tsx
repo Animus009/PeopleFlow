@@ -67,10 +67,10 @@ export default function SuperAdminPage() {
 
   return (
     <RoleGuard
-      allowedRoles={["super_admin", "technical_team"]}
+      allowedRoles={["super_admin"]}
       requiredResource="platform_tenants"
       requiredAction="view"
-      title="Super Admin & Technical Team"
+      title="Super Admin Only"
     >
       <div className="space-y-6 animate-fade-in">
         <PageHeader

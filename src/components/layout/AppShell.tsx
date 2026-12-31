@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {isLoaded && (
         <>
           <WelcomeTourModal />
-          <TeamAssistant />
+          {!pathname.startsWith("/technical-team") && <TeamAssistant />}
         </>
       )}
     </div>

@@ -297,7 +297,7 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   {
     pathPrefix: "/super-admin",
     label: "Super Admin Dashboard",
-    allowedRoles: ["super_admin", "technical_team"],
+    allowedRoles: ["super_admin"],
     requiredResource: "platform_tenants",
     requiredAction: "view",
   },
@@ -447,7 +447,6 @@ export function getNavForRole(role: PlatformRole, hasHrOperations: boolean): Nav
         label: "Technical Support",
         items: [
           { label: "Technical Team", href: "/technical-team", iconKey: "operations", color: "text-cyan-600 bg-cyan-100/90", rail: "bg-cyan-600" },
-          { label: "Super Admin", href: "/super-admin", iconKey: "shield", color: "text-violet-600 bg-violet-100/90", rail: "bg-violet-600" },
         ],
       },
       {
