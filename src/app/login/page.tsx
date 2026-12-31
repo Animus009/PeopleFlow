@@ -140,23 +140,6 @@ function LoginForm() {
           {loading ? "Signing in..." : "Sign in"}
           {!loading && <ArrowRight className="h-4 w-4" />}
         </Button>
-
-        {!configured && (
-          <Button
-            type="button"
-            variant="secondary"
-            size="lg"
-            className="w-full h-11 text-sm font-semibold"
-            onClick={() => {
-              document.cookie = "pf_entered=1; path=/; max-age=2592000; samesite=lax";
-              router.push(nextPath.startsWith("/") ? nextPath : "/");
-              router.refresh();
-            }}
-          >
-            Sign up
-            <ArrowRight className="h-4 w-4 text-violet-600" />
-          </Button>
-        )}
       </form>
     </AuthShell>
   );

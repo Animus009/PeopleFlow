@@ -206,7 +206,7 @@ export default function SignupPage() {
           </div>
 
           <Button type="submit" size="lg" loading={loading} className="w-full h-11 text-sm font-semibold mt-1">
-            {loading ? "Creating workspace..." : configured ? "Create Account" : "Start Free Workspace"}
+            {loading ? "Creating account..." : "Create account"}
             {!loading && <ArrowRight className="h-4 w-4" />}
           </Button>
         </form>
