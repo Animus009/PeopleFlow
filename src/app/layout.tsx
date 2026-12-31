@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { PeopleFlowProvider } from "@/context/PeopleFlowContext";
+import { RoleProvider } from "@/context/RoleContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { AppShell } from "@/components/layout/AppShell";
 
@@ -19,9 +20,11 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased" suppressHydrationWarning>
         <ToastProvider>
-          <PeopleFlowProvider>
-            <AppShell>{children}</AppShell>
-          </PeopleFlowProvider>
+          <RoleProvider>
+            <PeopleFlowProvider>
+              <AppShell>{children}</AppShell>
+            </PeopleFlowProvider>
+          </RoleProvider>
         </ToastProvider>
       </body>
     </html>

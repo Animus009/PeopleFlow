@@ -4,6 +4,7 @@ import React, { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { TopNav } from "./TopNav";
+import { Breadcrumbs } from "./Breadcrumbs";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
@@ -71,7 +72,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               />
             </div>
           )}
-          {!isLoaded ? <PageLoadingSkeleton /> : children}
+          {!isLoaded ? (
+            <PageLoadingSkeleton />
+          ) : (
+            <>
+              <Breadcrumbs />
+              {children}
+            </>
+          )}
         </main>
         <footer className="border-t border-slate-200/70 bg-white/55 backdrop-blur-sm px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-[1460px] flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-[11px] text-slate-400">

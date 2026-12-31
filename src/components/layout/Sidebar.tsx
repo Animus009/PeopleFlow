@@ -18,38 +18,37 @@ import {
   PanelLeftOpen,
   Sparkles,
   LogIn,
+  Shield,
+  Briefcase,
+  UserCheck,
+  User,
+  Rocket,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getNavForRole, type NavItemConfig } from "@/lib/rbac";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
+import { useRole } from "@/context/RoleContext";
+import { RoleSwitcher } from "./RoleSwitcher";
 
-const NAV_GROUPS = [
-  {
-    label: "Workspace",
-    items: [
-      { label: "Dashboard", href: "/", icon: LayoutDashboard, color: "text-violet-600 bg-violet-100/90", rail: "bg-violet-600" },
-      { label: "Employees", href: "/employees", icon: Users, color: "text-blue-600 bg-blue-100/90", rail: "bg-blue-600" },
-      { label: "Departments", href: "/departments", icon: Building2, color: "text-teal-600 bg-teal-100/90", rail: "bg-teal-600" },
-    ],
-  },
-  {
-    label: "Time & Absence",
-    items: [
-      { label: "Attendance", href: "/attendance", icon: CalendarCheck2, color: "text-emerald-600 bg-emerald-100/90", rail: "bg-emerald-600" },
-      { label: "Leave Management", href: "/leave", icon: CalendarOff, color: "text-rose-600 bg-rose-100/90", rail: "bg-rose-600" },
-      { label: "Shifts", href: "/shifts", icon: Clock3, color: "text-indigo-600 bg-indigo-100/90", rail: "bg-indigo-600" },
-      { label: "Holidays", href: "/holidays", icon: Sun, color: "text-amber-600 bg-amber-100/90", rail: "bg-amber-500" },
-    ],
-  },
-  {
-    label: "Organization",
-    items: [
-      { label: "Documents", href: "/documents", icon: FolderOpen, color: "text-sky-600 bg-sky-100/90", rail: "bg-sky-600" },
-      { label: "Guide & FAQ", href: "/guide", icon: BookOpen, color: "text-fuchsia-600 bg-fuchsia-100/90", rail: "bg-fuchsia-600" },
-      { label: "Settings", href: "/settings", icon: Settings, color: "text-slate-700 bg-slate-200/80", rail: "bg-slate-600" },
-    ],
-  },
-];
+const ICON_MAP: Record<NavItemConfig["iconKey"], React.ComponentType<{ className?: string }>> = {
+  shield: Shield,
+  building: Building2,
+  dashboard: LayoutDashboard,
+  users: Users,
+  departments: Building2,
+  attendance: CalendarCheck2,
+  leave: CalendarOff,
+  shifts: Clock3,
+  holidays: Sun,
+  documents: FolderOpen,
+  operations: Briefcase,
+  manager: UserCheck,
+  employee: User,
+  onboarding: Rocket,
+  guide: BookOpen,
+  settings: Settings,
+};
 
 export function Sidebar({
   collapsed,
@@ -64,11 +63,30 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const { store, isLoaded } = usePeopleFlow();
-  const pendingLeaves = isLoaded ? store.leaveRequests.filter((l) => l.status === "Pending").length : 0;
+  const { role, hasHrOperations, invitations, operationsTasks } = useRole();
+
+  const pendingLeaves = isLoaded
+    ? store.leaveRequests.filter((l) => l.status === "Pending").length
+    : 0;
+  const openOps = isLoaded
+    ? operationsTasks.filter((t) => t.status !== "Completed").length
+    : 0;
+  const pendingInvites = isLoaded
+    ? invitations.filter((i) => i.status === "Pending").length
+    : 0;
+
+  const navGroups = getNavForRole(role, hasHrOperations);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const getBadge = (key?: NavItemConfig["badgeKey"]) => {
+    if (key === "pendingLeaves") return pendingLeaves;
+    if (key === "openOps") return openOps;
+    if (key === "pendingInvites") return pendingInvites;
+    return 0;
   };
 
   const renderNav = (isMobile = false) => (
@@ -136,7 +154,7 @@ export function Sidebar({
 
       {/* Navigation items */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
-        {NAV_GROUPS.map((group) => (
+        {navGroups.map((group) => (
           <div key={group.label}>
             {(!collapsed || isMobile) && (
               <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
@@ -146,11 +164,11 @@ export function Sidebar({
             <ul className="space-y-1">
               {group.items.map((item) => {
                 const active = isActive(item.href);
-                const Icon = item.icon;
-                const badgeCount = item.href === "/leave" ? pendingLeaves : 0;
+                const Icon = ICON_MAP[item.iconKey];
+                const badgeCount = getBadge(item.badgeKey);
 
                 return (
-                  <li key={item.href}>
+                  <li key={`${group.label}-${item.href}-${item.label}`}>
                     <Link
                       href={item.href}
                       onClick={onCloseMobile}
@@ -203,8 +221,9 @@ export function Sidebar({
         ))}
       </nav>
 
-      {/* Footer */}
-      <div className="shrink-0 border-t border-slate-100 p-3">
+      {/* Footer: Demo Role Switcher + Login Shortcut */}
+      <div className="shrink-0 border-t border-slate-100 p-3 space-y-2.5">
+        <RoleSwitcher collapsed={collapsed && !isMobile} />
         <Link
           href="/login"
           onClick={onCloseMobile}
@@ -226,7 +245,7 @@ export function Sidebar({
       <aside
         className={cn(
           "hidden lg:block shrink-0 transition-all duration-200 ease-out sticky top-0 h-screen",
-          collapsed ? "w-[74px]" : "w-[258px]"
+          collapsed ? "w-[74px]" : "w-[264px]"
         )}
       >
         {renderNav(false)}
@@ -235,7 +254,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" onClick={onCloseMobile} />
-          <aside className="relative z-10 h-full w-[268px] max-w-[85vw] shadow-2xl">
+          <aside className="relative z-10 h-full w-[274px] max-w-[85vw] shadow-2xl">
             {renderNav(true)}
           </aside>
         </div>
