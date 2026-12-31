@@ -203,8 +203,8 @@ export function Sidebar({
         ))}
       </nav>
 
-      {/* Footer Card */}
-      <div className="shrink-0 border-t border-slate-100 p-3 space-y-2">
+      {/* Footer */}
+      <div className="shrink-0 border-t border-slate-100 p-3">
         <Link
           href="/login"
           onClick={onCloseMobile}
@@ -217,25 +217,6 @@ export function Sidebar({
           <LogIn className="h-3.5 w-3.5 shrink-0" />
           {(!collapsed || isMobile) && <span>Login Screen</span>}
         </Link>
-
-        {!collapsed || isMobile ? (
-          <div className="relative overflow-hidden rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-sky-50/60 p-3">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-soft" />
-              <p className="text-[11px] font-bold text-slate-900">Free &amp; Open Access</p>
-            </div>
-            <p className="mt-1 text-[11px] leading-snug text-slate-600">
-              Free for everyone. Your workspace changes stay saved privately in your browser.
-            </p>
-          </div>
-        ) : (
-          <div
-            className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/70"
-            title="Free & Open Access — data saved privately in your browser"
-          >
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          </div>
-        )}
       </div>
     </div>
   );

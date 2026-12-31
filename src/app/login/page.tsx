@@ -3,7 +3,7 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle, Sparkles } from "lucide-react";
+import { Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
@@ -87,19 +87,6 @@ function LoginForm() {
         </div>
       )}
 
-      {!configured && (
-        <div className="mb-4 rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-teal-50/70 px-3.5 py-3 text-xs text-emerald-900">
-          <p className="font-semibold flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-            Free &amp; Open Workspace
-          </p>
-          <p className="mt-1 text-emerald-800/85 leading-relaxed">
-            PeopleFlow is free for everyone to use. Enter any workspace immediately below —
-            your changes are saved privately in your browser.
-          </p>
-        </div>
-      )}
-
       <form onSubmit={handleLogin} className="space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-slate-700">
@@ -166,8 +153,8 @@ function LoginForm() {
               router.refresh();
             }}
           >
-            Enter Free Workspace — No Sign-Up
-            <ArrowRight className="h-4 w-4 text-emerald-600" />
+            Sign up
+            <ArrowRight className="h-4 w-4 text-violet-600" />
           </Button>
         )}
       </form>
