@@ -252,9 +252,9 @@ alter table public.hr_documents enable row level security;
 alter table public.activity_items enable row level security;
 
 -- Workspaces
-create policy "Members can view their workspaces"
+create policy "Members or creators can view their workspaces"
   on public.workspaces for select to authenticated
-  using (private.is_workspace_member(id));
+  using (private.is_workspace_member(id) or created_by = (select auth.uid()));
 
 create policy "Authenticated users can create workspaces"
   on public.workspaces for insert to authenticated
@@ -270,9 +270,19 @@ create policy "Members can view coworkers in their workspace"
   on public.workspace_members for select to authenticated
   using (private.is_workspace_member(workspace_id));
 
-create policy "Creators can join their own workspace"
+create policy "Workspace creators or admins can add members"
   on public.workspace_members for insert to authenticated
-  with check (user_id = (select auth.uid()));
+  with check (
+    (
+      user_id = (select auth.uid())
+      and exists (
+        select 1 from public.workspaces w
+        where w.id = workspace_id
+          and w.created_by = (select auth.uid())
+      )
+    )
+    or private.is_workspace_admin(workspace_id)
+  );
 
 create policy "Admins can update memberships"
   on public.workspace_members for update to authenticated
@@ -319,6 +329,11 @@ end $$;
 
 -- Explicit API grants for authenticated role (RLS governs row access)
 grant usage on schema public to authenticated;
+grant usage on schema private to authenticated;
+revoke execute on function private.is_workspace_member(uuid) from public, anon;
+revoke execute on function private.is_workspace_admin(uuid) from public, anon;
+grant execute on function private.is_workspace_member(uuid) to authenticated;
+grant execute on function private.is_workspace_admin(uuid) to authenticated;
 grant select, insert, update, delete on
   public.workspaces,
   public.workspace_members,

@@ -1,6 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, useMemo, useSyncExternalStore } from "react";
+import React, { createContext, useContext, useState, useCallback, useMemo, useSyncExternalStore, useEffect, useRef } from "react";
+import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type {
   PeopleFlowStore,
   Employee,
@@ -20,10 +22,21 @@ import { generateId, getTodayISO } from "@/lib/utils";
 
 const STORAGE_KEY = "peopleflow_hrms_store_v1";
 
+export interface AuthUserInfo {
+  id: string;
+  email: string;
+  fullName: string;
+}
+
+export type SyncStatus = "local" | "syncing" | "synced" | "error";
+
 interface PeopleFlowContextValue {
   store: PeopleFlowStore;
   isLoaded: boolean;
   error: string | null;
+  currentUser: AuthUserInfo | null;
+  workspaceId: string | null;
+  syncStatus: SyncStatus;
   clearError: () => void;
   resetDemoData: () => void;
   exportAllData: () => string;
@@ -142,26 +155,205 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
   const [initial] = useState(() => loadInitialStore());
   const [store, setStore] = useState<PeopleFlowStore>(initial.store);
   const [error, setError] = useState<string | null>(initial.error);
+  const [currentUser, setCurrentUser] = useState<AuthUserInfo | null>(null);
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>("local");
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const workspaceIdRef = useRef<string | null>(null);
 
-  const commit = useCallback((updater: (prev: PeopleFlowStore) => PeopleFlowStore) => {
-    setStore((prev) => {
-      const next = {
-        ...updater(prev),
-        lastUpdated: new Date().toISOString(),
-      };
+  // Sync workspace from Supabase when configured and user is signed in
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let cancelled = false;
+    const supabase = createSupabaseClient();
+
+    async function hydrateFromCloud() {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        setError(null);
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (!user || cancelled) {
+          setCurrentUser(null);
+          setWorkspaceId(null);
+          workspaceIdRef.current = null;
+          setSyncStatus("local");
+          return;
+        }
+
+        const displayName =
+          (user.user_metadata?.full_name as string | undefined)?.trim() ||
+          user.email?.split("@")[0] ||
+          "Member";
+        const companyName =
+          (user.user_metadata?.company_name as string | undefined)?.trim() ||
+          `${displayName}'s Workspace`;
+
+        if (!cancelled) {
+          setCurrentUser({ id: user.id, email: user.email || "", fullName: displayName });
+          setSyncStatus("syncing");
+        }
+
+        // Look up existing workspace membership
+        const { data: membership, error: memErr } = await supabase
+          .from("workspace_members")
+          .select("workspace_id")
+          .eq("user_id", user.id)
+          .limit(1)
+          .maybeSingle();
+
+        if (memErr) throw memErr;
+
+        let activeWsId = membership?.workspace_id ?? null;
+
+        // First-time authenticated user: auto-provision isolated workspace
+        if (!activeWsId) {
+          const { data: ws, error: wsErr } = await supabase
+            .from("workspaces")
+            .insert({
+              name: companyName,
+              support_email: user.email || null,
+              created_by: user.id,
+            })
+            .select("id")
+            .single();
+          if (wsErr) throw wsErr;
+          activeWsId = ws.id;
+
+          const { error: joinErr } = await supabase.from("workspace_members").insert({
+            workspace_id: activeWsId,
+            user_id: user.id,
+            role: "owner",
+            full_name: displayName,
+          });
+          if (joinErr) throw joinErr;
+        }
+
+        if (cancelled || !activeWsId) return;
+        workspaceIdRef.current = activeWsId;
+        setWorkspaceId(activeWsId);
+
+        // Fetch cloud workspace snapshot
+        const { data: snap, error: snapErr } = await supabase
+          .from("workspace_state")
+          .select("state")
+          .eq("workspace_id", activeWsId)
+          .maybeSingle();
+
+        if (snapErr) throw snapErr;
+
+        if (snap?.state && typeof snap.state === "object") {
+          const cloudState = snap.state as PeopleFlowStore;
+          if (!cancelled) {
+            setStore(cloudState);
+            try {
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudState));
+            } catch {
+              // ignore local cache write failure
+            }
+            setSyncStatus("synced");
+          }
+        } else {
+          // Seed initial cloud state for the new workspace
+          const seeded = createSeedData();
+          seeded.settings.companyName = companyName;
+          if (user.email) seeded.settings.supportEmail = user.email;
+          const { error: upsertErr } = await supabase.from("workspace_state").upsert({
+            workspace_id: activeWsId,
+            state: seeded,
+            updated_at: new Date().toISOString(),
+          });
+          if (upsertErr) throw upsertErr;
+          if (!cancelled) {
+            setStore(seeded);
+            try {
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+            } catch {
+              // ignore
+            }
+            setSyncStatus("synced");
+          }
+        }
       } catch (err) {
+        if (!cancelled) {
+          setSyncStatus("error");
+          setError(
+            err instanceof Error
+              ? `Cloud sync issue: ${err.message}. Changes remain saved locally.`
+              : "Could not sync workspace with cloud database."
+          );
+        }
+      }
+    }
+
+    hydrateFromCloud();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") hydrateFromCloud();
+      if (event === "SIGNED_OUT") {
+        setCurrentUser(null);
+        setWorkspaceId(null);
+        workspaceIdRef.current = null;
+        setSyncStatus("local");
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    };
+  }, []);
+
+  const persistToCloud = useCallback((next: PeopleFlowStore) => {
+    const wsId = workspaceIdRef.current;
+    if (!wsId || !isSupabaseConfigured()) return;
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    setSyncStatus("syncing");
+    syncTimerRef.current = setTimeout(async () => {
+      try {
+        const supabase = createSupabaseClient();
+        const { error: upsertErr } = await supabase.from("workspace_state").upsert({
+          workspace_id: wsId,
+          state: next,
+          updated_at: new Date().toISOString(),
+        });
+        if (upsertErr) throw upsertErr;
+        setSyncStatus("synced");
+      } catch (err) {
+        setSyncStatus("error");
         setError(
           err instanceof Error
-            ? `Failed to save changes locally: ${err.message}`
-            : "Failed to save changes to browser localStorage."
+            ? `Failed to sync changes to cloud: ${err.message}`
+            : "Failed to sync changes to cloud database."
         );
       }
-      return next;
-    });
+    }, 350);
   }, []);
+
+  const commit = useCallback(
+    (updater: (prev: PeopleFlowStore) => PeopleFlowStore) => {
+      setStore((prev) => {
+        const next = {
+          ...updater(prev),
+          lastUpdated: new Date().toISOString(),
+        };
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          setError(null);
+        } catch (err) {
+          setError(
+            err instanceof Error
+              ? `Failed to save changes locally: ${err.message}`
+              : "Failed to save changes to browser localStorage."
+          );
+        }
+        persistToCloud(next);
+        return next;
+      });
+    },
+    [persistToCloud]
+  );
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -174,7 +366,8 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
       setError(err instanceof Error ? err.message : "Failed to reset browser storage.");
     }
     setStore(fresh);
-  }, []);
+    persistToCloud(fresh);
+  }, [persistToCloud]);
 
   const exportAllData = useCallback(() => {
     return JSON.stringify(store, null, 2);
@@ -620,6 +813,9 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
       store,
       isLoaded,
       error,
+      currentUser,
+      workspaceId,
+      syncStatus,
       clearError,
       resetDemoData,
       exportAllData,
@@ -654,6 +850,9 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
       store,
       isLoaded,
       error,
+      currentUser,
+      workspaceId,
+      syncStatus,
       clearError,
       resetDemoData,
       exportAllData,

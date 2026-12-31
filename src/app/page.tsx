@@ -25,7 +25,8 @@ import { PendingLeaves } from "@/components/dashboard/PendingLeaves";
 import { getTodayISO } from "@/lib/utils";
 
 export default function DashboardPage() {
-  const { store } = usePeopleFlow();
+  const { store, currentUser } = usePeopleFlow();
+  const greetingName = currentUser?.fullName?.split(/\s+/)[0] || "Maya";
 
   const metrics = useMemo(() => {
     const totalEmployees = store.employees.length;
@@ -76,7 +77,7 @@ export default function DashboardPage() {
               {todayLabel}
             </div>
             <h1 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Good morning, Maya 👋
+              Good morning, {greetingName} 👋
             </h1>
             <p className="mt-1.5 max-w-xl text-sm text-indigo-100/80">
               Here&apos;s your real-time pulse across{" "}
