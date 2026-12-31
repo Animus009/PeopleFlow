@@ -25,12 +25,15 @@ export function RoleGuard({
   title?: string;
   children: React.ReactNode;
 }) {
-  const { role, roleInfo, hasHrOperations, can, setRole, toggleHrOperations } = useRole();
+  const { role, roleInfo, hasHrOperations, isPlatformStaff, can, setRole, toggleHrOperations } = useRole();
 
-  const roleAllowed = allowedRoles.includes(role);
+  const platformBypass =
+    isPlatformStaff &&
+    (allowedRoles.includes("super_admin") || allowedRoles.includes("technical_team"));
+  const roleAllowed = allowedRoles.includes(role) || platformBypass;
   const opsAllowed = !requiresHrOperations || hasHrOperations;
   const resourceAllowed =
-    !requiredResource || !requiredAction || can(requiredResource, requiredAction);
+    platformBypass || !requiredResource || !requiredAction || can(requiredResource, requiredAction);
 
   if (roleAllowed && opsAllowed && resourceAllowed) {
     return <>{children}</>;

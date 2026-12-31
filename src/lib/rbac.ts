@@ -10,6 +10,7 @@ import type {
 
 export const ALL_ROLES: PlatformRole[] = [
   "super_admin",
+  "technical_team",
   "company_owner",
   "hr_admin",
   "manager",
@@ -27,8 +28,21 @@ export const ROLE_DEFINITIONS: Record<PlatformRole, RoleDefinition> = {
     accent: "purple",
     badgeGradient: "from-violet-600 to-fuchsia-600",
     defaultHrOperations: false,
-    demoUserName: "Rohan Kapoor",
-    demoUserEmail: "platform-admin@peopleflow.demo",
+    demoUserName: "Aniket Mukherjee",
+    demoUserEmail: "aniketmukherjee988@gmail.com",
+  },
+  technical_team: {
+    id: "technical_team",
+    label: "Technical Team",
+    shortLabel: "Tech Team",
+    description:
+      "Under Super Admin: platform diagnostics, tenant troubleshooting, support resolution, and audited support sessions when a company requests help.",
+    homeRoute: "/technical-team",
+    accent: "teal",
+    badgeGradient: "from-cyan-600 to-teal-600",
+    defaultHrOperations: false,
+    demoUserName: "Aniket Mukherjee",
+    demoUserEmail: "aniketmukherjee988@gmail.com",
   },
   company_owner: {
     id: "company_owner",
@@ -108,6 +122,28 @@ export const PERMISSION_MATRIX: Record<PlatformRole, RolePermissionMatrix> = {
     hr_operations: NONE,
     hr_reports: NONE,
     announcements: NONE,
+  },
+  // Technical Team (under Super Admin): full platform support, health & audited troubleshooting
+  technical_team: {
+    platform_tenants: { scope: "platform", actions: ["view", "edit", "approve", "export"] },
+    platform_billing: { scope: "platform", actions: ["view"] },
+    platform_health: { scope: "platform", actions: ["view", "edit", "export"] },
+    platform_support: { scope: "platform", actions: ["view", "create", "edit", "approve", "export"] },
+    company_settings: { scope: "platform", actions: ["view", "edit"] },
+    invitations: { scope: "platform", actions: ["view", "create", "edit"] },
+    permissions: { scope: "platform", actions: ["view", "edit"] },
+    audit_logs: { scope: "platform", actions: ["view", "export"] },
+    employees: { scope: "platform", actions: ["view", "edit"] },
+    sensitive_profiles: NONE, // Masked/restricted unless explicitly requested via audited session
+    departments: { scope: "platform", actions: ["view", "edit"] },
+    attendance: { scope: "platform", actions: ["view", "edit"] },
+    leave: { scope: "platform", actions: ["view", "edit"] },
+    shifts: { scope: "platform", actions: ["view", "edit"] },
+    holidays: { scope: "platform", actions: ["view", "edit"] },
+    documents: { scope: "platform", actions: ["view"] },
+    hr_operations: { scope: "platform", actions: ["view"] },
+    hr_reports: { scope: "platform", actions: ["view", "export"] },
+    announcements: { scope: "platform", actions: ["view", "create"] },
   },
   company_owner: {
     platform_tenants: NONE,
@@ -230,8 +266,15 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   {
     pathPrefix: "/super-admin",
     label: "Super Admin Dashboard",
-    allowedRoles: ["super_admin"],
+    allowedRoles: ["super_admin", "technical_team"],
     requiredResource: "platform_tenants",
+    requiredAction: "view",
+  },
+  {
+    pathPrefix: "/technical-team",
+    label: "Technical Team Console",
+    allowedRoles: ["super_admin", "technical_team"],
+    requiredResource: "platform_support",
     requiredAction: "view",
   },
   {
@@ -367,12 +410,13 @@ export interface NavGroupConfig {
 }
 
 export function getNavForRole(role: PlatformRole, hasHrOperations: boolean): NavGroupConfig[] {
-  if (role === "super_admin") {
+  if (role === "super_admin" || role === "technical_team") {
     return [
       {
         label: "Platform Governance",
         items: [
           { label: "Super Admin", href: "/super-admin", iconKey: "shield", color: "text-violet-600 bg-violet-100/90", rail: "bg-violet-600" },
+          { label: "Technical Team", href: "/technical-team", iconKey: "operations", color: "text-cyan-600 bg-cyan-100/90", rail: "bg-cyan-600" },
         ],
       },
       {
@@ -395,6 +439,13 @@ export function getNavForRole(role: PlatformRole, hasHrOperations: boolean): Nav
           ...(hasHrOperations
             ? [{ label: "HR Operations", href: "/operations", iconKey: "operations" as const, color: "text-fuchsia-600 bg-fuchsia-100/90", rail: "bg-fuchsia-600", badgeKey: "openOps" as const }]
             : []),
+        ],
+      },
+      {
+        label: "Platform Support",
+        items: [
+          { label: "Super Admin", href: "/super-admin", iconKey: "shield", color: "text-violet-600 bg-violet-100/90", rail: "bg-violet-600" },
+          { label: "Technical Team", href: "/technical-team", iconKey: "operations", color: "text-cyan-600 bg-cyan-100/90", rail: "bg-cyan-600" },
         ],
       },
       {

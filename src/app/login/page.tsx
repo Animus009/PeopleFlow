@@ -90,7 +90,7 @@ function LoginForm() {
       <form onSubmit={handleLogin} className="space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-slate-700">
-            Work email
+            Email address
           </label>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -101,7 +101,7 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder="you@gmail.com or name@company.com"
               className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10"
             />
           </div>

@@ -162,7 +162,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/super-admin",
     routeLabel: "Open /super-admin",
     summary: "How platform administrators oversee registered tenants, plans, system health, and support without seeing customer HR data.",
-    roles: ["super_admin"],
+    roles: ["super_admin", "technical_team"],
     scenes: [
       {
         id: "sa-1",
@@ -689,7 +689,7 @@ export const VIDEO_LIBRARY: VideoCourse[] = [
     routeHref: "/settings",
     routeLabel: "Open Settings",
     summary: "How PeopleFlow isolates 70+ companies with Postgres Row-Level Security, immutable workspace_id triggers, and zero cross-tenant leaks.",
-    roles: ["super_admin", "company_owner"],
+    roles: ["super_admin", "technical_team", "company_owner"],
     scenes: [
       {
         id: "sr-1",

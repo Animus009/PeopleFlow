@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 
 const SEGMENT_LABELS: Record<string, string> = {
   "super-admin": "Super Admin",
+  "technical-team": "Technical Team",
   company: "Company",
   hr: "HR Admin",
   manager: "Manager",

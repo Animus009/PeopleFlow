@@ -1,6 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, useMemo, useSyncExternalStore } from "react";
+import React, { createContext, useContext, useState, useCallback, useMemo, useSyncExternalStore, useEffect } from "react";
+import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type {
   AnnouncementItem,
   AuditLogEntry,
@@ -28,6 +30,7 @@ interface RoleContextValue {
   role: PlatformRole;
   roleInfo: (typeof ROLE_DEFINITIONS)[PlatformRole];
   hasHrOperations: boolean;
+  isPlatformStaff: boolean;
   setRole: (nextRole: PlatformRole) => void;
   toggleHrOperations: () => void;
   can: (resource: ResourceKey, action: PermissionAction) => boolean;
@@ -98,6 +101,43 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     isClient ? loadJson(AUDIT_STORAGE_KEY, DEMO_AUDIT_LOGS) : DEMO_AUDIT_LOGS
   );
   const [operationsTasks, setOperationsTasks] = useState<OperationsTaskItem[]>(DEMO_OPERATIONS_TASKS);
+  const [isPlatformStaff, setIsPlatformStaff] = useState(false);
+
+  // Verify real platform admin / technical team status directly from Supabase Postgres
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let cancelled = false;
+    const supabase = createSupabaseClient();
+
+    async function checkPlatformRole() {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user || cancelled) {
+          setIsPlatformStaff(false);
+          return;
+        }
+        const { data } = await supabase
+          .from("platform_admins")
+          .select("user_id, platform_role")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (!cancelled) {
+          setIsPlatformStaff(Boolean(data));
+        }
+      } catch {
+        if (!cancelled) setIsPlatformStaff(false);
+      }
+    }
+
+    checkPlatformRole();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => checkPlatformRole());
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
   const logAudit = useCallback(
     (
@@ -236,6 +276,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       role,
       roleInfo: ROLE_DEFINITIONS[role],
       hasHrOperations,
+      isPlatformStaff,
       setRole,
       toggleHrOperations,
       can,
@@ -252,6 +293,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     [
       role,
       hasHrOperations,
+      isPlatformStaff,
       setRole,
       toggleHrOperations,
       can,

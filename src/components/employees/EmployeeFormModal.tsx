@@ -216,13 +216,13 @@ function EmployeeFormInner({ onClose, employee }: { onClose: () => void; employe
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
-            label="Work Email"
+            label="Email Address (Gmail or company)"
             type="email"
             required
             value={form.email}
             onChange={(e) => setField("email", e.target.value)}
             error={errors.email}
-            placeholder="name@peopleflow.demo"
+            placeholder="name@gmail.com"
           />
           <Input
             label="Phone"

@@ -49,7 +49,7 @@ export default function OnboardingPage() {
   // Invite form state
   const [invName, setInvName] = useState("");
   const [invEmail, setInvEmail] = useState("");
-  const [invRole, setInvRole] = useState<Exclude<PlatformRole, "super_admin">>("hr_admin");
+  const [invRole, setInvRole] = useState<Exclude<PlatformRole, "super_admin" | "technical_team">>("hr_admin");
   const [invDept, setInvDept] = useState(store.departments[0]?.name || "Engineering");
   const [invManager, setInvManager] = useState("Aarav Mehta");
   const [invOps, setInvOps] = useState(false);
@@ -225,12 +225,12 @@ export default function OnboardingPage() {
               <form onSubmit={handleInvite} className="space-y-3.5" noValidate>
                 {invError && <p className="text-xs font-medium text-rose-600">{invError}</p>}
                 <Input label="Full Name" required value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="e.g. Jordan Lee" />
-                <Input label="Work Email" type="email" required value={invEmail} onChange={(e) => setInvEmail(e.target.value)} placeholder="jordan@company.com" />
+                <Input label="Email Address (Gmail or company)" type="email" required value={invEmail} onChange={(e) => setInvEmail(e.target.value)} placeholder="jordan@gmail.com" />
                 <div className="grid grid-cols-2 gap-3">
                   <Select
                     label="Role"
                     value={invRole}
-                    onChange={(e) => setInvRole(e.target.value as Exclude<PlatformRole, "super_admin">)}
+                    onChange={(e) => setInvRole(e.target.value as Exclude<PlatformRole, "super_admin" | "technical_team">)}
                     options={[
                       { value: "hr_admin", label: "HR Admin" },
                       { value: "manager", label: "Manager" },

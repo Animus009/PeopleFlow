@@ -39,7 +39,7 @@ export default function SignupPage() {
 
     if (!fullName.trim()) return setError("Please enter your full name.");
     if (!companyName.trim()) return setError("Please enter your company or workspace name.");
-    if (!isValidEmail(email)) return setError("Please enter a valid work email address.");
+    if (!isValidEmail(email)) return setError("Please enter a valid email address (Gmail or company email).");
     if (password.length < 8) return setError("Password must be at least 8 characters long.");
 
     if (!configured) {
@@ -161,7 +161,7 @@ export default function SignupPage() {
 
           <div>
             <label htmlFor="signup-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Work email
+              Email address (Gmail or company email)
             </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -172,7 +172,7 @@ export default function SignupPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="maya@company.com"
+                placeholder="you@gmail.com or name@company.com"
                 className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10"
               />
             </div>

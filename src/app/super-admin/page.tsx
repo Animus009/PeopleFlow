@@ -24,7 +24,9 @@ import { RoleGuard } from "@/components/layout/RoleGuard";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { Card, CardHeader } from "@/components/ui/Card";
+import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import {
@@ -58,17 +60,24 @@ export default function SuperAdminPage() {
 
   return (
     <RoleGuard
-      allowedRoles={["super_admin"]}
+      allowedRoles={["super_admin", "technical_team"]}
       requiredResource="platform_tenants"
       requiredAction="view"
-      title="Super Admin Only"
+      title="Super Admin & Technical Team"
     >
       <div className="space-y-6 animate-fade-in">
         <PageHeader
           title="Super Admin — Platform Governance"
           description="Monitor tenant registrations, subscription plans, system health, and support operations."
           badge={<Badge variant="purple" dot>Demo Platform Data</Badge>}
-          actions={<VideoGuideButton videoId="super-admin" />}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <VideoGuideButton videoId="super-admin" />
+              <Link href="/technical-team">
+                <Button size="sm">Technical Team Console</Button>
+              </Link>
+            </div>
+          }
         />
 
         {/* Strict Isolation Banner */}

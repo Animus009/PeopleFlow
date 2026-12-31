@@ -2,6 +2,7 @@ import type { AccentColor } from "./index";
 
 export type PlatformRole =
   | "super_admin"
+  | "technical_team"
   | "company_owner"
   | "hr_admin"
   | "manager"
@@ -84,7 +85,7 @@ export interface InvitationRecord {
   id: string;
   email: string;
   fullName: string;
-  role: Exclude<PlatformRole, "super_admin">;
+  role: Exclude<PlatformRole, "super_admin" | "technical_team">;
   departmentName: string;
   managerName?: string;
   hrOperationsAccess: boolean;
