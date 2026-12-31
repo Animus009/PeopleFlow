@@ -70,15 +70,32 @@ export interface PlatformTenantSummary {
   activeUsers30d: number;
   mrrUsd: number;
   createdAt: string;
+  isLive?: boolean;
 }
 
 export interface PlatformSupportTicket {
   id: string;
   tenantName: string;
   subject: string;
+  dashboardArea?: string;
   priority: "Low" | "Medium" | "High" | "Urgent";
   status: "Open" | "In Progress" | "Resolved";
   createdAt: string;
+  workspaceId?: string | null;
+  dbId?: string;
+}
+
+export interface InspectedCompany {
+  id: string;
+  name: string;
+  isLive: boolean;
+}
+
+export interface DashboardAreaOption {
+  value: string;
+  label: string;
+  href: string;
+  group: "Dashboards" | "Workforce";
 }
 
 export interface InvitationRecord {

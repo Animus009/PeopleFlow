@@ -42,7 +42,7 @@ function LoginForm() {
     try {
       setLoading(true);
       const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const { data: signInData, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -52,7 +52,21 @@ function LoginForm() {
         return;
       }
 
-      router.push(nextPath.startsWith("/") ? nextPath : "/");
+      let target = nextPath.startsWith("/") ? nextPath : "/";
+      if (target === "/" && signInData.user) {
+        const { data: adminRow } = await supabase
+          .from("platform_admins")
+          .select("platform_role")
+          .eq("user_id", signInData.user.id)
+          .maybeSingle();
+        if (adminRow?.platform_role === "technical_team") {
+          target = "/technical-team";
+        } else if (adminRow?.platform_role === "super_admin") {
+          target = "/super-admin";
+        }
+      }
+
+      router.push(target);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in right now.");

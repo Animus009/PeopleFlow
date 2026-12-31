@@ -1,5 +1,6 @@
 import type { Employee } from "@/types";
 import type {
+  DashboardAreaOption,
   PermissionAction,
   PermissionScope,
   PlatformRole,
@@ -7,6 +8,36 @@ import type {
   RoleDefinition,
   RolePermissionMatrix,
 } from "@/types/rbac";
+
+export const DASHBOARD_AREA_OPTIONS: DashboardAreaOption[] = [
+  { value: "overview", label: "Overview Dashboard", href: "/", group: "Dashboards" },
+  { value: "company_dashboard", label: "Company Owner Dashboard", href: "/company/dashboard", group: "Dashboards" },
+  { value: "hr_dashboard", label: "HR Admin Dashboard", href: "/hr/dashboard", group: "Dashboards" },
+  { value: "operations", label: "HR Operations Workspace", href: "/operations", group: "Dashboards" },
+  { value: "manager_dashboard", label: "Manager Dashboard", href: "/manager/dashboard", group: "Dashboards" },
+  { value: "employee_dashboard", label: "Employee Dashboard", href: "/employee/dashboard", group: "Dashboards" },
+  { value: "onboarding", label: "Onboarding Wizard", href: "/onboarding", group: "Dashboards" },
+  { value: "employees", label: "Employees", href: "/employees", group: "Workforce" },
+  { value: "departments", label: "Departments", href: "/departments", group: "Workforce" },
+  { value: "attendance", label: "Attendance", href: "/attendance", group: "Workforce" },
+  { value: "leave", label: "Leave Management", href: "/leave", group: "Workforce" },
+  { value: "shifts", label: "Shifts", href: "/shifts", group: "Workforce" },
+  { value: "holidays", label: "Holidays", href: "/holidays", group: "Workforce" },
+  { value: "documents", label: "Documents", href: "/documents", group: "Workforce" },
+  { value: "settings", label: "Settings", href: "/settings", group: "Workforce" },
+];
+
+export function getDashboardAreaLabel(value?: string): string {
+  if (!value) return "Overview Dashboard";
+  return DASHBOARD_AREA_OPTIONS.find((o) => o.value === value)?.label ?? value;
+}
+
+export function getDashboardAreaByPath(pathname: string): DashboardAreaOption {
+  const match = DASHBOARD_AREA_OPTIONS.find(
+    (o) => o.href !== "/" && (pathname === o.href || pathname.startsWith(`${o.href}/`))
+  );
+  return match ?? DASHBOARD_AREA_OPTIONS[0];
+}
 
 export const ALL_ROLES: PlatformRole[] = [
   "super_admin",
@@ -36,13 +67,13 @@ export const ROLE_DEFINITIONS: Record<PlatformRole, RoleDefinition> = {
     label: "Technical Team",
     shortLabel: "Tech Team",
     description:
-      "Under Super Admin: platform diagnostics, tenant troubleshooting, support resolution, and audited support sessions when a company requests help.",
+      "Access all dashboards across companies to diagnose issues, pinpoint affected modules, and resolve support tickets.",
     homeRoute: "/technical-team",
     accent: "teal",
     badgeGradient: "from-cyan-600 to-teal-600",
-    defaultHrOperations: false,
-    demoUserName: "Aniket Mukherjee",
-    demoUserEmail: "aniketmukherjee988@gmail.com",
+    defaultHrOperations: true,
+    demoUserName: "PeopleFlow Technical Team",
+    demoUserEmail: "myworldmyway199@gmail.com",
   },
   company_owner: {
     id: "company_owner",
@@ -280,28 +311,28 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   {
     pathPrefix: "/company/dashboard",
     label: "Company Owner Dashboard",
-    allowedRoles: ["company_owner"],
+    allowedRoles: ["company_owner", "technical_team"],
     requiredResource: "company_settings",
     requiredAction: "view",
   },
   {
     pathPrefix: "/onboarding",
     label: "Company Onboarding",
-    allowedRoles: ["company_owner", "hr_admin"],
+    allowedRoles: ["company_owner", "hr_admin", "technical_team"],
     requiredResource: "invitations",
     requiredAction: "create",
   },
   {
     pathPrefix: "/hr/dashboard",
     label: "HR Admin Dashboard",
-    allowedRoles: ["company_owner", "hr_admin"],
+    allowedRoles: ["company_owner", "hr_admin", "technical_team"],
     requiredResource: "hr_reports",
     requiredAction: "view",
   },
   {
     pathPrefix: "/operations",
     label: "HR Operations Workspace",
-    allowedRoles: ["company_owner", "hr_admin"],
+    allowedRoles: ["company_owner", "hr_admin", "technical_team"],
     requiresHrOperations: true,
     requiredResource: "hr_operations",
     requiredAction: "view",
@@ -309,14 +340,14 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   {
     pathPrefix: "/manager/dashboard",
     label: "Manager Dashboard",
-    allowedRoles: ["company_owner", "hr_admin", "manager"],
+    allowedRoles: ["company_owner", "hr_admin", "manager", "technical_team"],
     requiredResource: "attendance",
     requiredAction: "approve",
   },
   {
     pathPrefix: "/employee/dashboard",
     label: "Employee Dashboard",
-    allowedRoles: ["company_owner", "hr_admin", "manager", "employee"],
+    allowedRoles: ["company_owner", "hr_admin", "manager", "employee", "technical_team"],
   },
 ];
 
@@ -367,7 +398,7 @@ export function scopeEmployeesForRole(
   currentDemoEmail: string
 ): Employee[] {
   if (role === "super_admin") return []; // Platform admin does not browse customer HR data
-  if (role === "company_owner" || role === "hr_admin") return employees;
+  if (role === "company_owner" || role === "hr_admin" || role === "technical_team") return employees;
   if (role === "manager") {
     const firstName = currentDemoName.split(/\s+/)[0].toLowerCase();
     return employees.filter(
@@ -410,7 +441,50 @@ export interface NavGroupConfig {
 }
 
 export function getNavForRole(role: PlatformRole, hasHrOperations: boolean): NavGroupConfig[] {
-  if (role === "super_admin" || role === "technical_team") {
+  if (role === "technical_team") {
+    return [
+      {
+        label: "Technical Support",
+        items: [
+          { label: "Technical Team", href: "/technical-team", iconKey: "operations", color: "text-cyan-600 bg-cyan-100/90", rail: "bg-cyan-600" },
+          { label: "Super Admin", href: "/super-admin", iconKey: "shield", color: "text-violet-600 bg-violet-100/90", rail: "bg-violet-600" },
+        ],
+      },
+      {
+        label: "All Dashboards",
+        items: [
+          { label: "Overview Dashboard", href: "/", iconKey: "dashboard", color: "text-indigo-600 bg-indigo-100/90", rail: "bg-indigo-600" },
+          { label: "Company Dashboard", href: "/company/dashboard", iconKey: "building", color: "text-blue-600 bg-blue-100/90", rail: "bg-blue-600" },
+          { label: "HR Dashboard", href: "/hr/dashboard", iconKey: "dashboard", color: "text-teal-600 bg-teal-100/90", rail: "bg-teal-600" },
+          { label: "HR Operations", href: "/operations", iconKey: "operations", color: "text-fuchsia-600 bg-fuchsia-100/90", rail: "bg-fuchsia-600", badgeKey: "openOps" },
+          { label: "Manager Dashboard", href: "/manager/dashboard", iconKey: "manager", color: "text-amber-600 bg-amber-100/90", rail: "bg-amber-500" },
+          { label: "Employee Dashboard", href: "/employee/dashboard", iconKey: "employee", color: "text-rose-600 bg-rose-100/90", rail: "bg-rose-600" },
+          { label: "Onboarding Wizard", href: "/onboarding", iconKey: "onboarding", color: "text-violet-600 bg-violet-100/90", rail: "bg-violet-600" },
+        ],
+      },
+      {
+        label: "Company Modules",
+        items: [
+          { label: "Employees", href: "/employees", iconKey: "users", color: "text-blue-600 bg-blue-100/90", rail: "bg-blue-600" },
+          { label: "Departments", href: "/departments", iconKey: "departments", color: "text-teal-600 bg-teal-100/90", rail: "bg-teal-600" },
+          { label: "Attendance", href: "/attendance", iconKey: "attendance", color: "text-emerald-600 bg-emerald-100/90", rail: "bg-emerald-600" },
+          { label: "Leave Management", href: "/leave", iconKey: "leave", color: "text-rose-600 bg-rose-100/90", rail: "bg-rose-600", badgeKey: "pendingLeaves" },
+          { label: "Shifts", href: "/shifts", iconKey: "shifts", color: "text-indigo-600 bg-indigo-100/90", rail: "bg-indigo-600" },
+          { label: "Holidays", href: "/holidays", iconKey: "holidays", color: "text-amber-600 bg-amber-100/90", rail: "bg-amber-500" },
+          { label: "Documents", href: "/documents", iconKey: "documents", color: "text-sky-600 bg-sky-100/90", rail: "bg-sky-600" },
+          { label: "Settings", href: "/settings", iconKey: "settings", color: "text-slate-700 bg-slate-200/80", rail: "bg-slate-600" },
+        ],
+      },
+      {
+        label: "Resources",
+        items: [
+          { label: "Guide & FAQ", href: "/guide", iconKey: "guide", color: "text-fuchsia-600 bg-fuchsia-100/90", rail: "bg-fuchsia-600" },
+        ],
+      },
+    ];
+  }
+
+  if (role === "super_admin") {
     return [
       {
         label: "Platform Governance",

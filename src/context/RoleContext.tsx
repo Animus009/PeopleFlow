@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type {
   AnnouncementItem,
   AuditLogEntry,
+  InspectedCompany,
   InvitationRecord,
   OperationsTaskItem,
   PermissionAction,
@@ -25,12 +26,17 @@ const ROLE_STORAGE_KEY = "pf_demo_role_v1";
 const OPS_STORAGE_KEY = "pf_demo_hr_ops_v1";
 const INVITES_STORAGE_KEY = "pf_demo_invitations_v1";
 const AUDIT_STORAGE_KEY = "pf_demo_audit_logs_v1";
+const INSPECT_STORAGE_KEY = "pf_tech_inspect_v1";
 
 interface RoleContextValue {
   role: PlatformRole;
   roleInfo: (typeof ROLE_DEFINITIONS)[PlatformRole];
   hasHrOperations: boolean;
   isPlatformStaff: boolean;
+  platformRole: "super_admin" | "technical_team" | null;
+  inspectedCompany: InspectedCompany | null;
+  startInspectingCompany: (company: InspectedCompany) => void;
+  stopInspectingCompany: () => void;
   setRole: (nextRole: PlatformRole) => void;
   toggleHrOperations: () => void;
   can: (resource: ResourceKey, action: PermissionAction) => boolean;
@@ -90,10 +96,36 @@ function getOpsSnapshot(): boolean {
   return ROLE_DEFINITIONS[getRoleSnapshot()].defaultHrOperations;
 }
 
+function getInspectSnapshot(): string | null {
+  try {
+    return window.sessionStorage.getItem(INSPECT_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function subscribeInspectStore(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener("pf-inspect-change", cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener("pf-inspect-change", cb);
+  };
+}
+
 export function RoleProvider({ children }: { children: React.ReactNode }) {
   const isClient = useSyncExternalStore(emptySub, () => true, () => false);
   const role = useSyncExternalStore(subscribeRoleStore, getRoleSnapshot, () => "company_owner" as PlatformRole);
   const hasHrOperations = useSyncExternalStore(subscribeRoleStore, getOpsSnapshot, () => true);
+  const inspectRaw = useSyncExternalStore(subscribeInspectStore, getInspectSnapshot, () => null);
+  const inspectedCompany = useMemo<InspectedCompany | null>(() => {
+    if (!inspectRaw) return null;
+    try {
+      return JSON.parse(inspectRaw) as InspectedCompany;
+    } catch {
+      return null;
+    }
+  }, [inspectRaw]);
   const [invitations, setInvitations] = useState<InvitationRecord[]>(() =>
     isClient ? loadJson(INVITES_STORAGE_KEY, DEMO_INVITATIONS) : DEMO_INVITATIONS
   );
@@ -101,7 +133,8 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     isClient ? loadJson(AUDIT_STORAGE_KEY, DEMO_AUDIT_LOGS) : DEMO_AUDIT_LOGS
   );
   const [operationsTasks, setOperationsTasks] = useState<OperationsTaskItem[]>(DEMO_OPERATIONS_TASKS);
-  const [isPlatformStaff, setIsPlatformStaff] = useState(false);
+  const [platformRole, setPlatformRole] = useState<"super_admin" | "technical_team" | null>(null);
+  const isPlatformStaff = platformRole !== null;
 
   // Verify real platform admin / technical team status directly from Supabase Postgres
   useEffect(() => {
@@ -115,7 +148,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user || cancelled) {
-          setIsPlatformStaff(false);
+          setPlatformRole(null);
           return;
         }
         const { data } = await supabase
@@ -124,10 +157,25 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
           .eq("user_id", user.id)
           .maybeSingle();
         if (!cancelled) {
-          setIsPlatformStaff(Boolean(data));
+          const detected =
+            data?.platform_role === "technical_team"
+              ? "technical_team"
+              : data?.platform_role === "super_admin"
+                ? "super_admin"
+                : null;
+          setPlatformRole(detected);
+          if (detected === "technical_team") {
+            try {
+              window.localStorage.setItem(ROLE_STORAGE_KEY, "technical_team");
+              window.localStorage.setItem(OPS_STORAGE_KEY, "true");
+              window.dispatchEvent(new Event("pf-role-change"));
+            } catch {
+              // ignore
+            }
+          }
         }
       } catch {
-        if (!cancelled) setIsPlatformStaff(false);
+        if (!cancelled) setPlatformRole(null);
       }
     }
 
@@ -137,6 +185,24 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
       sub.subscription.unsubscribe();
     };
+  }, []);
+
+  const startInspectingCompany = useCallback((company: InspectedCompany) => {
+    try {
+      window.sessionStorage.setItem(INSPECT_STORAGE_KEY, JSON.stringify(company));
+      window.dispatchEvent(new Event("pf-inspect-change"));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const stopInspectingCompany = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(INSPECT_STORAGE_KEY);
+      window.dispatchEvent(new Event("pf-inspect-change"));
+    } catch {
+      // ignore
+    }
   }, []);
 
   const logAudit = useCallback(
@@ -277,6 +343,10 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       roleInfo: ROLE_DEFINITIONS[role],
       hasHrOperations,
       isPlatformStaff,
+      platformRole,
+      inspectedCompany,
+      startInspectingCompany,
+      stopInspectingCompany,
       setRole,
       toggleHrOperations,
       can,
@@ -294,6 +364,10 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       role,
       hasHrOperations,
       isPlatformStaff,
+      platformRole,
+      inspectedCompany,
+      startInspectingCompany,
+      stopInspectingCompany,
       setRole,
       toggleHrOperations,
       can,

@@ -195,6 +195,42 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
           setSyncStatus("syncing");
         }
 
+        // Check if Technical Team is inspecting a specific live company workspace
+        let inspected: { id: string; name: string; isLive: boolean } | null = null;
+        try {
+          const rawInspect = window.sessionStorage.getItem("pf_tech_inspect_v1");
+          if (rawInspect) inspected = JSON.parse(rawInspect);
+        } catch {
+          inspected = null;
+        }
+
+        const { data: platformRow } = await supabase
+          .from("platform_admins")
+          .select("platform_role")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        const isTechTeam = platformRow?.platform_role === "technical_team";
+
+        if (isTechTeam && inspected?.isLive && inspected.id) {
+          const { data: inspectSnap, error: inspectErr } = await supabase
+            .from("workspace_state")
+            .select("state")
+            .eq("workspace_id", inspected.id)
+            .maybeSingle();
+
+          if (!inspectErr && inspectSnap?.state && typeof inspectSnap.state === "object") {
+            if (!cancelled) {
+              // Read-only inspection: clear workspaceIdRef so edits don't overwrite customer data
+              workspaceIdRef.current = null;
+              setWorkspaceId(inspected.id);
+              setStore(inspectSnap.state as PeopleFlowStore);
+              setSyncStatus("synced");
+            }
+            return;
+          }
+        }
+
         // Look up existing workspace membership
         const { data: membership, error: memErr } = await supabase
           .from("workspace_members")
@@ -206,6 +242,16 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
         if (memErr) throw memErr;
 
         let activeWsId = membership?.workspace_id ?? null;
+
+        // Do not auto-provision an empty personal workspace for Technical Team accounts
+        if (!activeWsId && isTechTeam) {
+          if (!cancelled) {
+            workspaceIdRef.current = null;
+            setWorkspaceId(null);
+            setSyncStatus("synced");
+          }
+          return;
+        }
 
         // First-time authenticated user: auto-provision isolated workspace
         if (!activeWsId) {
@@ -289,6 +335,11 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
 
     hydrateFromCloud();
 
+    const handleInspectChange = () => {
+      hydrateFromCloud();
+    };
+    window.addEventListener("pf-inspect-change", handleInspectChange);
+
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN") hydrateFromCloud();
       if (event === "SIGNED_OUT") {
@@ -296,11 +347,17 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
         setWorkspaceId(null);
         workspaceIdRef.current = null;
         setSyncStatus("local");
+        try {
+          window.sessionStorage.removeItem("pf_tech_inspect_v1");
+        } catch {
+          // ignore
+        }
       }
     });
 
     return () => {
       cancelled = true;
+      window.removeEventListener("pf-inspect-change", handleInspectChange);
       sub.subscription.unsubscribe();
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
