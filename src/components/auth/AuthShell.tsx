@@ -10,9 +10,6 @@ import {
   TrendingUp,
   Globe2,
   Clock3,
-  Building2,
-  CalendarOff,
-  FolderOpen,
   Zap,
   Database,
   Lock,
@@ -43,18 +40,6 @@ const FEATURE_SPOTLIGHTS = [
     desc: "Every account gets an isolated Postgres workspace protected with Row-Level Security.",
     accent: "from-sky-300 to-blue-400",
   },
-];
-
-const MODULE_MARQUEE = [
-  { label: "Employee Directory", icon: Users },
-  { label: "Departments", icon: Building2 },
-  { label: "Attendance Tracking", icon: CalendarCheck2 },
-  { label: "Leave Approvals", icon: CalendarOff },
-  { label: "Global Shifts", icon: Clock3 },
-  { label: "Holiday Calendars", icon: Globe2 },
-  { label: "HR Documents", icon: FolderOpen },
-  { label: "Postgres RLS Security", icon: Lock },
-  { label: "Auto-Mode Assistant", icon: Sparkles },
 ];
 
 export function AuthShell({
@@ -214,25 +199,9 @@ export function AuthShell({
           </div>
         </div>
 
-        {/* Bottom Animated Module Marquee */}
-        <div className="relative z-10 overflow-hidden border-t border-white/10 pt-4">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-slate-950 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-violet-950 to-transparent" />
-          <div className="animate-marquee gap-3">
-            {[...MODULE_MARQUEE, ...MODULE_MARQUEE].map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <span
-                  key={`${item.label}-${idx}`}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/8 px-3 py-1 text-[11px] font-medium text-indigo-100/90 backdrop-blur-sm"
-                >
-                  <Icon className="h-3.5 w-3.5 text-teal-300" />
-                  {item.label}
-                </span>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-[11px] text-indigo-200/75">
+        {/* Footer highlights */}
+        <div className="relative z-10 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[11px] text-indigo-200/75">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
               Supabase Postgres + RLS
