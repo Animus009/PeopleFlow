@@ -282,7 +282,7 @@ export default function HolidaysPage() {
           showToast("Holiday deleted", "info", `${deleting.name} was removed.`);
         }}
         title="Delete holiday?"
-        message="This will remove the holiday from the local demo calendar."
+        message="This will remove the holiday from your workspace calendar."
       />
     </div>
   );

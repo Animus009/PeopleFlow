@@ -145,8 +145,8 @@ function loadInitialStore(): { store: PeopleFlowStore; error: string | null } {
       store: seed,
       error:
         err instanceof Error
-          ? `Could not load saved prototype data: ${err.message}. Showing default demo data.`
-          : "Could not load saved prototype data from browser storage.",
+          ? `Could not load saved workspace data: ${err.message}. Showing default sample data.`
+          : "Could not load saved workspace data.",
     };
   }
 }

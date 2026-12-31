@@ -82,7 +82,7 @@ function EmployeesContent({ initialQuery, initialOpenNew }: { initialQuery: stri
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(",");
     });
-    downloadTextFile("peopleflow-employees-demo.csv", [headers.join(","), ...rows].join("\n"), "text/csv;charset=utf-8");
+    downloadTextFile("peopleflow-employees.csv", [headers.join(","), ...rows].join("\n"), "text/csv;charset=utf-8");
     showToast("CSV exported", "success", `Downloaded ${filtered.length} employee record(s).`);
   };
 

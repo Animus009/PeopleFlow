@@ -259,7 +259,7 @@ export function EmployeeProfileView({ id }: { id: string }) {
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleConfirmDelete}
         title="Delete employee?"
-        message={`This will permanently remove ${employee.firstName} ${employee.lastName} (${employee.employeeId}) along with their attendance and leave records from local demo data.`}
+        message={`This will permanently remove ${employee.firstName} ${employee.lastName} (${employee.employeeId}) along with their attendance and leave records from your workspace.`}
         confirmLabel="Delete Employee"
       />
     </div>

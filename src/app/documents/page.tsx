@@ -112,9 +112,9 @@ export default function DocumentsPage() {
       mimeType,
       uploadedBy: "Maya Chen",
       visibility,
-      description: description.trim() || "Stored document metadata in PeopleFlow prototype.",
+      description: description.trim() || "Document record saved in PeopleFlow.",
     });
-    showToast("Document added", "success", `${title.trim()} saved to local demo vault.`);
+    showToast("Document added", "success", `${title.trim()} saved to your workspace.`);
     setModalOpen(false);
     setTitle("");
     setFileName("");
@@ -123,8 +123,8 @@ export default function DocumentsPage() {
 
   const handleDownloadSummary = (doc: HRDocument) => {
     const summary = [
-      `PeopleFlow Document Metadata Summary (Demo Prototype)`,
-      `--------------------------------------------------`,
+      `PeopleFlow Document Summary`,
+      `---------------------------`,
       `Title: ${doc.title}`,
       `Category: ${doc.category}`,
       `File Name: ${doc.fileName}`,
@@ -134,7 +134,7 @@ export default function DocumentsPage() {
       `Uploaded At: ${doc.uploadedAt}`,
       `Description: ${doc.description}`,
       ``,
-      `Note: This is a frontend prototype. Actual binary files are not uploaded to a server.`,
+      `Note: Metadata record stored in your workspace.`,
     ].join("\n");
     downloadTextFile(`${doc.fileName}.summary.txt`, summary);
     showToast("Summary downloaded", "info", `Downloaded metadata summary for ${doc.title}.`);
@@ -377,7 +377,7 @@ export default function DocumentsPage() {
               </div>
               <div>
                 <dt className="text-slate-400">Storage Mode</dt>
-                <dd className="font-semibold text-emerald-700 mt-0.5">Saved in browser storage</dd>
+                <dd className="font-semibold text-emerald-700 mt-0.5">Saved in workspace</dd>
               </div>
             </dl>
           </div>
@@ -393,7 +393,7 @@ export default function DocumentsPage() {
           showToast("Document removed", "info", `${deleting.title} was deleted.`);
         }}
         title="Delete document?"
-        message="This will remove the document record from your local demo storage."
+        message="This will remove the document record from your workspace."
       />
     </div>
   );

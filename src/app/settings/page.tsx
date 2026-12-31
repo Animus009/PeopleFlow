@@ -86,12 +86,12 @@ function SettingsForm() {
       tagline: form.tagline.trim() || "People First. Work Smarter.",
       supportEmail: form.supportEmail.trim(),
     });
-    showToast("Settings saved", "success", "Workspace preferences updated locally.");
+    showToast("Settings saved", "success", "Workspace preferences updated.");
   };
 
   const handleExport = () => {
-    downloadTextFile("peopleflow-demo-backup.json", exportAllData(), "application/json");
-    showToast("Backup exported", "success", "Downloaded full localStorage snapshot as JSON.");
+    downloadTextFile("peopleflow-backup.json", exportAllData(), "application/json");
+    showToast("Backup exported", "success", "Downloaded workspace backup as JSON.");
   };
 
   return (

@@ -144,7 +144,7 @@ export default function AttendancePage() {
 
     if (editing) {
       updateAttendance(editing.id, payload);
-      showToast("Attendance updated", "success", "Record changes saved locally.");
+      showToast("Attendance updated", "success", "Record changes saved.");
     } else {
       addAttendance(payload);
       showToast("Attendance logged", "success", "New attendance entry recorded.");
@@ -445,7 +445,7 @@ export default function AttendancePage() {
           showToast("Attendance record deleted", "info");
         }}
         title="Delete attendance record?"
-        message="This will permanently remove this attendance log entry from local demo storage."
+        message="This will permanently remove this attendance log entry from your workspace."
       />
     </div>
   );

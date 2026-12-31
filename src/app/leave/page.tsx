@@ -541,7 +541,7 @@ function LeaveContent({ initialOpenNew }: { initialOpenNew: boolean }) {
           showToast("Leave request deleted", "info");
         }}
         title="Delete leave request?"
-        message="This will remove the leave request from your local demo storage."
+        message="This will remove the leave request from your workspace."
       />
 
       <ConfirmDialog
