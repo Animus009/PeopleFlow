@@ -2,7 +2,11 @@
 
 **People First. Work Smarter.**
 
-PeopleFlow is a modern global HRMS SaaS platform built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Lucide React**, **Recharts**, and **Supabase** (Postgres + Auth + Row-Level Security).
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Animus009/PeopleFlow)
+
+PeopleFlow is a free, open global HRMS SaaS platform built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Lucide React**, **Recharts**, and optional **Supabase** (Postgres + Auth + Row-Level Security).
+
+Anyone can use it right out of the box with zero setup — or connect Supabase to enable multi-user accounts and cloud Postgres storage.
 
 ## Features
 

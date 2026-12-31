@@ -86,15 +86,14 @@ function LoginForm() {
       )}
 
       {!configured && (
-        <div className="mb-4 rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 to-blue-50 px-3.5 py-3 text-xs text-violet-900">
+        <div className="mb-4 rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-teal-50/70 px-3.5 py-3 text-xs text-emerald-900">
           <p className="font-semibold flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-violet-600" />
-            Preview Mode Active
+            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+            Free &amp; Open Workspace
           </p>
-          <p className="mt-1 text-violet-800/80 leading-relaxed">
-            Connect <code className="font-mono text-[11px]">NEXT_PUBLIC_SUPABASE_URL</code> &amp;{" "}
-            <code className="font-mono text-[11px]">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> in
-            Vercel to enable live database accounts, or explore the full workspace below.
+          <p className="mt-1 text-emerald-800/85 leading-relaxed">
+            PeopleFlow is free for everyone to use. Enter any workspace immediately below —
+            your changes are saved privately in your browser.
           </p>
         </div>
       )}
@@ -158,11 +157,11 @@ function LoginForm() {
             type="button"
             variant="secondary"
             size="lg"
-            className="w-full h-11 text-sm"
+            className="w-full h-11 text-sm font-semibold"
             onClick={() => router.push("/")}
           >
-            Continue to Interactive Demo
-            <ArrowRight className="h-4 w-4 text-violet-600" />
+            Enter Free Workspace — No Sign-Up
+            <ArrowRight className="h-4 w-4 text-emerald-600" />
           </Button>
         )}
       </form>

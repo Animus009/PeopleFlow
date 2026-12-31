@@ -217,19 +217,19 @@ export function Sidebar({
         </Link>
 
         {!collapsed || isMobile ? (
-          <div className="relative overflow-hidden rounded-xl border border-violet-200/70 bg-gradient-to-br from-violet-50 via-indigo-50/70 to-blue-50/70 p-3">
+          <div className="relative overflow-hidden rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-sky-50/60 p-3">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-soft" />
-              <p className="text-[11px] font-bold text-slate-900">Workspace Active</p>
+              <p className="text-[11px] font-bold text-slate-900">Free &amp; Open Access</p>
             </div>
             <p className="mt-1 text-[11px] leading-snug text-slate-600">
-              Demo data saved locally. Connect Supabase keys to enable live cloud sync.
+              Free for everyone. Your workspace changes stay saved privately in your browser.
             </p>
           </div>
         ) : (
           <div
-            className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600 border border-violet-200/70"
-            title="Workspace active (demo mode)"
+            className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/70"
+            title="Free & Open Access — data saved privately in your browser"
           >
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
           </div>

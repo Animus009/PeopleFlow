@@ -82,7 +82,7 @@ export function TopNav({ onOpenMobile }: { onOpenMobile: () => void }) {
           className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100/80 transition-colors"
         >
           <ShieldCheck className="h-3.5 w-3.5" />
-          Demo Workspace
+          Free Workspace
         </Link>
 
         {/* Quick add */}

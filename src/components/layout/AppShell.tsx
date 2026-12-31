@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p>
               <span className="font-semibold text-slate-600">PeopleFlow</span> · People First. Work Smarter.
             </p>
-            <p>Ready for GitHub &amp; Vercel · Supabase Auth &amp; Postgres RLS supported</p>
+            <p>Free &amp; open HRMS platform · Works right away in your browser</p>
           </div>
         </footer>
       </div>
