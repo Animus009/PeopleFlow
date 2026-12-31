@@ -29,7 +29,6 @@ import { cn } from "@/lib/utils";
 import { getNavForRole, type NavItemConfig } from "@/lib/rbac";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
 import { useRole } from "@/context/RoleContext";
-import { RoleSwitcher } from "./RoleSwitcher";
 
 const ICON_MAP: Record<NavItemConfig["iconKey"], React.ComponentType<{ className?: string }>> = {
   shield: Shield,
@@ -221,9 +220,8 @@ export function Sidebar({
         ))}
       </nav>
 
-      {/* Footer: Demo Role Switcher + Login Shortcut */}
-      <div className="shrink-0 border-t border-slate-100 p-3 space-y-2.5">
-        <RoleSwitcher collapsed={collapsed && !isMobile} />
+      {/* Footer */}
+      <div className="shrink-0 border-t border-slate-100 p-3">
         <Link
           href="/login"
           onClick={onCloseMobile}

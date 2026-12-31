@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Save, RotateCcw, Download, Database, Bell, Building2, CheckCircle2 } from "lucide-react";
+import { Save, RotateCcw, Download, Database, Bell, Building2 } from "lucide-react";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
 import { useToast } from "@/context/ToastContext";
 import type { WorkspaceSettings } from "@/types";
@@ -56,7 +56,7 @@ export default function SettingsPage() {
 }
 
 function SettingsForm() {
-  const { store, updateSettings, resetDemoData, exportAllData, syncStatus } = usePeopleFlow();
+  const { store, updateSettings, resetDemoData, exportAllData } = usePeopleFlow();
   const { showToast } = useToast();
 
   const [form, setForm] = useState<WorkspaceSettings>(store.settings);
@@ -227,24 +227,11 @@ function SettingsForm() {
           <Card>
             <CardHeader
               title="Data &amp; Storage"
-              description="Your records are saved automatically"
+              description="Workspace record totals and backup controls"
               action={<Database className="h-4 w-4 text-violet-500" />}
             />
-            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 leading-relaxed">
-              <div className="flex items-center gap-1.5 font-semibold mb-1">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                {syncStatus === "synced"
-                  ? "Cloud Synced to Supabase"
-                  : syncStatus === "syncing"
-                    ? "Syncing to Supabase..."
-                    : "Saved Automatically"}
-              </div>
-              {syncStatus === "synced" || syncStatus === "syncing"
-                ? "All employees, departments, attendance logs, leaves, shifts, holidays, and documents are securely saved in your private cloud database and stay synced across every device you sign in on."
-                : "Every employee, department, leave decision, attendance log, shift, holiday, and document change is saved automatically in your browser storage so you can close the tab and see all your data again when you return."}
-            </div>
 
-            <dl className="mt-4 space-y-2.5 text-xs">
+            <dl className="space-y-2.5 text-xs">
               <div className="flex justify-between">
                 <dt className="text-slate-500">Employees</dt>
                 <dd className="font-semibold text-slate-900">{store.employees.length}</dd>
