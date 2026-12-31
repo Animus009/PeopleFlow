@@ -165,7 +165,7 @@ export function AuthShell({
         </div>
 
         <p className="relative z-10 text-center text-[11px] text-slate-400">
-          © {new Date().getFullYear()} PeopleFlow · People First. Work Smarter.
+          © 2026 PeopleFlow · People First. Work Smarter.
         </p>
       </main>
     </div>

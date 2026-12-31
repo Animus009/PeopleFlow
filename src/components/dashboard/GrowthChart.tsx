@@ -51,8 +51,8 @@ export function GrowthChart() {
           </span>
         }
       />
-      <div className="flex-1 min-h-[260px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[260px] w-full min-h-[260px]">
+        <ResponsiveContainer width="100%" height={260}>
           <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
             <defs>
               <linearGradient id="pfGrowthFill" x1="0" y1="0" x2="0" y2="1">
@@ -91,6 +91,7 @@ export function GrowthChart() {
               strokeWidth={2.5}
               fillOpacity={1}
               fill="url(#pfGrowthFill)"
+              animationDuration={450}
               activeDot={{ r: 5, fill: "#7c3aed", stroke: "#ffffff", strokeWidth: 2 }}
             />
           </AreaChart>

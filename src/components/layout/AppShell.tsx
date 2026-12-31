@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex flex-1 flex-col min-w-0">
         <TopNav onOpenMobile={() => setMobileOpen(true)} />
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-[1460px] w-full mx-auto">
-          {error && (
+          {isLoaded && error && (
             <div className="mb-5">
               <ErrorState
                 title="Storage notice"

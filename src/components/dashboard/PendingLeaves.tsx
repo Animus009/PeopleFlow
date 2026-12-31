@@ -58,33 +58,33 @@ export function PendingLeaves() {
             return (
               <li
                 key={req.id}
-                className="flex flex-col gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-xl border border-slate-100 bg-slate-50/75 p-3.5"
               >
-                <div className="flex items-start gap-2.5 min-w-0">
+                <div className="flex items-start gap-3 min-w-0">
                   <Avatar
                     firstName={emp?.firstName || "?"}
                     lastName={emp?.lastName || ""}
                     gradient={emp?.avatarColor}
                     size="sm"
                   />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="truncate text-[13px] font-semibold text-slate-900">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <p className="text-[13px] font-semibold text-slate-900">
                         {fullName}
                       </p>
                       <Badge variant={lt?.accent || "blue"}>{lt?.name || "Leave"}</Badge>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[11px] text-slate-500">
                       {formatShortDate(req.startDate)}
                       {req.endDate !== req.startDate ? ` – ${formatShortDate(req.endDate)}` : ""} ·{" "}
                       {req.days} day{req.days === 1 ? "" : "s"}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/60">
                   <button
                     onClick={() => handleAction(req.id, "Approved", fullName)}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-[11px] font-medium text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
                     title="Approve request"
                   >
                     <Check className="h-3.5 w-3.5" />
@@ -92,7 +92,7 @@ export function PendingLeaves() {
                   </button>
                   <button
                     onClick={() => handleAction(req.id, "Rejected", fullName)}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 text-[11px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                     title="Reject request"
                   >
                     <X className="h-3.5 w-3.5" />

@@ -41,6 +41,18 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
+/* Guarantee clean single custom chevrons on selects across browsers */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+select::-ms-expand {
+  display: none;
+}
+
 /* Crisp custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

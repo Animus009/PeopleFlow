@@ -202,7 +202,7 @@ function DepartmentsContent({ initialOpenNew }: { initialOpenNew: boolean }) {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100">
-                  <div className="flex items-center -space-x-2">
+                  <div className="flex items-center -space-x-1.5 overflow-visible">
                     {members.slice(0, 4).map((m) => (
                       <Avatar
                         key={m.id}

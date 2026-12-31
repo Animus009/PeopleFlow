@@ -144,7 +144,7 @@ function SettingsForm() {
                 value={form.headquarters}
                 onChange={(e) => setField("headquarters", e.target.value)}
               />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1.2fr_1.2fr_0.75fr]">
                 <Select
                   label="Default Timezone"
                   value={form.defaultTimezone}

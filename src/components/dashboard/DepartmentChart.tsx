@@ -33,7 +33,7 @@ export function DepartmentChart() {
         description="Headcount share across active departments"
       />
       <div className="relative h-[188px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height={188}>
           <PieChart>
             <Pie
               data={data}
@@ -70,7 +70,7 @@ export function DepartmentChart() {
       </div>
 
       <ul className="mt-3 space-y-2">
-        {data.slice(0, 5).map((item) => (
+        {data.map((item) => (
           <li key={item.code} className="flex items-center justify-between text-xs">
             <span className="flex items-center gap-2 min-w-0">
               <span

@@ -217,7 +217,7 @@ export default function ShiftsPage() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                  <div className="flex items-center -space-x-2">
+                  <div className="flex items-center -space-x-1.5 overflow-visible">
                     {members.slice(0, 5).map((m) => (
                       <Avatar
                         key={m.id}

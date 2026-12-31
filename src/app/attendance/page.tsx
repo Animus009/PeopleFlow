@@ -202,27 +202,27 @@ export default function AttendancePage() {
       <AttendanceChart />
 
       <Card padding="none" className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {tabs.map((item) => (
-              <button
-                key={item}
-                onClick={() => setTab(item)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  tab === item
-                    ? "bg-violet-600 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {tabs.map((item) => (
+                <button
+                  key={item}
+                  onClick={() => setTab(item)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    tab === item
+                      ? "bg-violet-600 text-white shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 shrink-0">
               <button
                 onClick={() => setViewMode("daily")}
-                className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                className={`rounded-lg px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   viewMode === "daily" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500"
                 }`}
               >
@@ -230,12 +230,23 @@ export default function AttendancePage() {
               </button>
               <button
                 onClick={() => setViewMode("history")}
-                className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                className={`rounded-lg px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   viewMode === "history" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500"
                 }`}
               >
                 Full History
               </button>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="w-full sm:w-64">
+              <Input
+                leftIcon={<Search className="h-3.5 w-3.5" />}
+                placeholder="Search employee by name or ID..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="h-9 text-xs"
+              />
             </div>
             {viewMode === "daily" && (
               <input
@@ -245,15 +256,6 @@ export default function AttendancePage() {
                 className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-700 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/15"
               />
             )}
-            <div className="w-full sm:w-52">
-              <Input
-                leftIcon={<Search className="h-3.5 w-3.5" />}
-                placeholder="Search employee..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="h-9 text-xs"
-              />
-            </div>
           </div>
         </div>
 

@@ -36,7 +36,7 @@ export function Select({
         <select
           id={selectId}
           className={cn(
-            "h-9.5 w-full appearance-none rounded-xl border bg-white pl-3 pr-8 text-sm text-slate-900 transition-colors focus:outline-none focus:ring-2",
+            "h-9.5 w-full appearance-none rounded-xl border bg-white pl-3 pr-9 text-sm text-slate-900 truncate transition-colors focus:outline-none focus:ring-2",
             error
               ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/15"
               : "border-slate-200 focus:border-violet-400 focus:ring-violet-500/15",

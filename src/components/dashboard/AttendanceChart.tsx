@@ -53,8 +53,8 @@ export function AttendanceChart() {
         title="Attendance Analytics"
         description="Daily check-in breakdown across recent workdays"
       />
-      <div className="flex-1 min-h-[260px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[260px] w-full min-h-[260px]">
+        <ResponsiveContainer width="100%" height={260}>
           <BarChart data={data} margin={{ top: 10, right: 8, left: -18, bottom: 0 }} barGap={2}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
             <XAxis
