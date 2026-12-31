@@ -62,7 +62,7 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const { store, isLoaded } = usePeopleFlow();
-  const { role, hasHrOperations, invitations, operationsTasks } = useRole();
+  const { role, roleInfo, hasHrOperations, invitations, operationsTasks } = useRole();
 
   const pendingLeaves = isLoaded
     ? store.leaveRequests.filter((l) => l.status === "Pending").length
@@ -97,7 +97,7 @@ export function Sidebar({
           collapsed && !isMobile ? "justify-center px-2" : "justify-between px-4"
         )}
       >
-        <Link href="/" onClick={onCloseMobile} className="flex items-center gap-2.5 min-w-0 group">
+        <Link href={roleInfo.homeRoute} onClick={onCloseMobile} className="flex items-center gap-2.5 min-w-0 group">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-teal-500 text-white shadow-md shadow-violet-500/25 transition-transform group-hover:scale-105">
             <Sparkles className="h-4.5 w-4.5" />
           </div>

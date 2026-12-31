@@ -43,7 +43,7 @@ export function GrowthChart() {
     <Card className="flex h-full flex-col">
       <CardHeader
         title="Employee Growth"
-        description="6-month global headcount trend (demo baseline + live additions)"
+        description="6-month headcount trend"
         action={
           <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-medium text-violet-700">
             <span className="h-2 w-2 rounded-full bg-violet-600" />
