@@ -56,12 +56,13 @@ export default function SettingsPage() {
 }
 
 function SettingsForm() {
-  const { store, updateSettings, resetDemoData, exportAllData } = usePeopleFlow();
+  const { store, updateSettings, resetDemoData, resetToMinimalData, exportAllData } = usePeopleFlow();
   const { showToast } = useToast();
 
   const [form, setForm] = useState<WorkspaceSettings>(store.settings);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [minimalResetOpen, setMinimalResetOpen] = useState(false);
 
   const setField = <K extends keyof WorkspaceSettings>(key: K, value: WorkspaceSettings[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -260,17 +261,42 @@ function SettingsForm() {
                 Export Workspace Data (JSON)
               </Button>
               <Button
+                variant="soft"
+                className="w-full"
+                onClick={() => setMinimalResetOpen(true)}
+              >
+                <RotateCcw className="h-4 w-4" />
+                Reset to 3 Sample Records
+              </Button>
+              <Button
                 variant="danger"
                 className="w-full"
                 onClick={() => setResetConfirmOpen(true)}
               >
                 <RotateCcw className="h-4 w-4" />
-                Reset Sample Data
+                Reset Full Sample Data
               </Button>
             </div>
           </Card>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={minimalResetOpen}
+        onClose={() => setMinimalResetOpen(false)}
+        onConfirm={() => {
+          resetToMinimalData();
+          showToast(
+            "Workspace reset",
+            "info",
+            "Cleared extra data and kept 3 starter sample records."
+          );
+        }}
+        title="Reset to 3 sample records?"
+        message="This removes all extra records and keeps just 3 sample employees, 3 departments, 2 leave requests, 2 shifts, 2 holidays, and 2 documents so you can see how PeopleFlow works cleanly."
+        confirmLabel="Keep 3 Sample Records"
+        variant="primary"
+      />
 
       <ConfirmDialog
         open={resetConfirmOpen}

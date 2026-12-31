@@ -837,3 +837,81 @@ export const EMPLOYEE_GROWTH_BASELINE = [
   { month: "Nov", employees: 12, hires: 1 },
   { month: "Dec", employees: 14, hires: 2 },
 ];
+
+/**
+ * Minimal starter dataset (only 3 sample employees & a few records)
+ * so owners can reset clutter and still see how every module works.
+ */
+export function createMinimalSeedData(): PeopleFlowStore {
+  const full = createSeedData();
+  const keptDepts = full.departments.slice(0, 3);
+  const keptShifts = full.shifts.slice(0, 2);
+  const keptEmployees = full.employees.slice(0, 3).map((e, i) => ({
+    ...e,
+    departmentId: keptDepts[i]?.id || e.departmentId,
+    shiftId: keptShifts[i % keptShifts.length]?.id || e.shiftId,
+    status: i === 2 ? ("On Leave" as const) : ("Active" as const),
+  }));
+  const keptEmpIds = new Set(keptEmployees.map((e) => e.id));
+  const today = getTodayISO();
+
+  return {
+    employees: keptEmployees,
+    departments: keptDepts,
+    shifts: keptShifts,
+    attendance: full.attendance.filter((a) => a.date === today && keptEmpIds.has(a.employeeId)),
+    leaveTypes: full.leaveTypes.slice(0, 2),
+    leaveRequests: [
+      {
+        id: "lr-min-1",
+        employeeId: keptEmployees[0].id,
+        leaveTypeId: full.leaveTypes[0].id,
+        startDate: getDaysOffsetISO(4),
+        endDate: getDaysOffsetISO(5),
+        days: 2,
+        reason: "Sample pending leave request",
+        status: "Pending",
+        appliedOn: today,
+      },
+      {
+        id: "lr-min-2",
+        employeeId: keptEmployees[2].id,
+        leaveTypeId: full.leaveTypes[1].id,
+        startDate: today,
+        endDate: getDaysOffsetISO(1),
+        days: 2,
+        reason: "Sample approved leave request",
+        status: "Approved",
+        appliedOn: getDaysOffsetISO(-1),
+        reviewedBy: "Workspace Owner",
+      },
+    ],
+    holidays: full.holidays.slice(0, 2),
+    documents: full.documents.slice(0, 2),
+    activities: [
+      {
+        id: "act-min-1",
+        type: "employee",
+        action: "reset workspace to 3 starter records",
+        actor: "Owner",
+        target: "PeopleFlow",
+        timestamp: new Date().toISOString(),
+        accent: "teal",
+      },
+      {
+        id: "act-min-2",
+        type: "leave",
+        action: "submitted sample Annual Leave request",
+        actor: `${keptEmployees[0].firstName} ${keptEmployees[0].lastName}`,
+        target: "2 days",
+        timestamp: new Date(Date.now() - 3600 * 1000).toISOString(),
+        accent: "blue",
+      },
+    ],
+    settings: {
+      ...full.settings,
+      companyName: full.settings.companyName,
+    },
+    lastUpdated: new Date().toISOString(),
+  };
+}

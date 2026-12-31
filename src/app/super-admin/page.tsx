@@ -10,6 +10,7 @@ import {
   CreditCard,
   Search,
   Lock,
+  RotateCcw,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -27,6 +28,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/Input";
 import { VideoGuideButton } from "@/components/guide/VideoGuideButton";
 import {
@@ -35,6 +37,8 @@ import {
   DEMO_SUPPORT_TICKETS,
 } from "@/data/rbacSeed";
 import { useRole } from "@/context/RoleContext";
+import { usePeopleFlow } from "@/context/PeopleFlowContext";
+import { useToast } from "@/context/ToastContext";
 
 function tenantStatusVariant(status: string) {
   if (status === "Active") return "emerald" as const;
@@ -45,7 +49,10 @@ function tenantStatusVariant(status: string) {
 
 export default function SuperAdminPage() {
   const { auditLogs } = useRole();
+  const { resetToMinimalData } = usePeopleFlow();
+  const { showToast } = useToast();
   const [search, setSearch] = useState("");
+  const [minimalResetOpen, setMinimalResetOpen] = useState(false);
 
   const filteredTenants = DEMO_PLATFORM_TENANTS.filter(
     (t) =>
@@ -73,6 +80,14 @@ export default function SuperAdminPage() {
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <VideoGuideButton videoId="super-admin" />
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setMinimalResetOpen(true)}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset to 3 Sample Records
+              </Button>
               <Link href="/technical-team">
                 <Button size="sm">Technical Team Console</Button>
               </Link>
@@ -282,6 +297,23 @@ export default function SuperAdminPage() {
           </ul>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={minimalResetOpen}
+        onClose={() => setMinimalResetOpen(false)}
+        onConfirm={() => {
+          resetToMinimalData();
+          showToast(
+            "Workspace reset",
+            "info",
+            "Cleared extra data and kept 3 starter sample records."
+          );
+        }}
+        title="Reset to 3 sample records?"
+        message="This removes all extra records in your workspace and keeps just 3 sample employees, 3 departments, 2 leave requests, 2 shifts, 2 holidays, and 2 documents so you can see how PeopleFlow works cleanly."
+        confirmLabel="Keep 3 Sample Records"
+        variant="primary"
+      />
     </RoleGuard>
   );
 }

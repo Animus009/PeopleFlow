@@ -17,7 +17,7 @@ import type {
   ActivityItem,
   AccentColor,
 } from "@/types";
-import { createSeedData } from "@/data/seedData";
+import { createMinimalSeedData, createSeedData } from "@/data/seedData";
 import { generateId, getTodayISO } from "@/lib/utils";
 
 const STORAGE_KEY = "peopleflow_hrms_store_v1";
@@ -39,6 +39,7 @@ interface PeopleFlowContextValue {
   syncStatus: SyncStatus;
   clearError: () => void;
   resetDemoData: () => void;
+  resetToMinimalData: () => void;
   exportAllData: () => string;
 
   // Employees
@@ -367,6 +368,18 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
     }
     setStore(fresh);
     persistToCloud(fresh);
+  }, [persistToCloud]);
+
+  const resetToMinimalData = useCallback(() => {
+    const minimal = createMinimalSeedData();
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(minimal));
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to reset browser storage.");
+    }
+    setStore(minimal);
+    persistToCloud(minimal);
   }, [persistToCloud]);
 
   const exportAllData = useCallback(() => {
@@ -818,6 +831,7 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
       syncStatus,
       clearError,
       resetDemoData,
+      resetToMinimalData,
       exportAllData,
       addEmployee,
       updateEmployee,
@@ -855,6 +869,7 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
       syncStatus,
       clearError,
       resetDemoData,
+      resetToMinimalData,
       exportAllData,
       addEmployee,
       updateEmployee,
