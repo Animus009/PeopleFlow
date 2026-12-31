@@ -17,6 +17,8 @@ import {
   Settings,
   ArrowRight,
   RotateCcw,
+  Play,
+  Volume2,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -24,7 +26,17 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ExplainerPlayer } from "@/components/guide/ExplainerPlayer";
+import { VIDEO_LIBRARY, type VideoCourse } from "@/data/videoLibrary";
 import { useToast } from "@/context/ToastContext";
+import { ACCENT_STYLES, cn } from "@/lib/utils";
+
+const CATEGORIES: Array<"All" | VideoCourse["category"]> = [
+  "All",
+  "Overview",
+  "Roles",
+  "Operations",
+  "Security",
+];
 
 const ADMIN_MODULES = [
   {
@@ -88,49 +100,50 @@ const ADMIN_MODULES = [
     href: "/settings",
     icon: Settings,
     color: "bg-slate-100 text-slate-700 border-slate-200",
-    desc: "Update company branding, timezone, date format, notification switches, export JSON backups, or reset demo data.",
+    desc: "Update company branding, timezone, date format, notification switches, export JSON backups, or reset sample data.",
   },
 ];
 
 const FAQS = [
   {
+    q: "How do I turn on voice narration in the walkthrough videos?",
+    a: "Click the \"Voice OFF\" button inside the player controls bar to switch it to \"Voice ON\". It uses your browser's built-in speech narration (no external downloads or API fees needed) and supports 1x, 1.25x, and 1.5x speed.",
+  },
+  {
     q: "Is PeopleFlow completely free to use?",
-    a: "Yes! Anyone can open PeopleFlow, click \"Enter Free Workspace — No Sign-Up\", and use every single HRMS module for free right inside their browser with no payment or credit card required.",
+    a: "Yes! Both Vercel (Hobby plan) and Supabase (Free tier) run at $0 for standard usage, and anyone can sign up and get their own private company workspace with Postgres persistence.",
   },
   {
-    q: "Why do visitors land on the Login screen first?",
-    a: "PeopleFlow opens on the Login screen so every user gets a clean, professional SaaS entry experience. In free public mode, clicking \"Enter Free Workspace\" sets a browser cookie and opens the full dashboard immediately. If you connect Supabase Auth credentials in Vercel, real email/password accounts are enforced automatically.",
+    q: "How does multi-tenant security protect each company's data?",
+    a: "Every company receives a unique workspace_id enforced across all 18 public tables by Supabase Row-Level Security (RLS). Database triggers block changing workspace_id across tenants, and salary/ID fields sit in a restricted table.",
   },
   {
-    q: "Where is my data saved? Can other visitors see it?",
-    a: "In free public mode, every change you make (employees, leaves, attendance, settings, documents) is stored privately inside your own browser's localStorage. Other visitors never see your edits. You can export a JSON backup or reset demo data anytime in Settings.",
+    q: "What is the difference between HR Admin and HR Operations?",
+    a: "HR Admin manages general workforce modules. HR Operations (/operations) is a permission-controlled specialist workspace for compliance, payroll locks, and restricted records — accessible only when has_hr_operations is explicitly enabled.",
   },
   {
     q: "What is the PeopleFlow Team assistant in the bottom-right corner?",
-    a: "The PeopleFlow Team assistant is a built-in smart helper with Auto Mode. If you get stuck or want something done fast, just open it and type a command like \"Add employee Sarah Kim as Designer in Engineering\", \"Approve all pending leaves\", \"Create department Marketing\", or \"Open attendance\". In Auto Mode it performs the action immediately and records \"PeopleFlow Team\" in Recent Activity.",
-  },
-  {
-    q: "What is the difference between Auto Mode ON and OFF?",
-    a: "When Auto Mode is ON, the PeopleFlow Team executes your request immediately (creating records, approving leaves, navigating to pages). When Auto Mode is OFF, it shows you a safe preview with a confirmation button before changing anything.",
-  },
-  {
-    q: "Can I replay the welcome walkthrough video anytime?",
-    a: "Yes! The full interactive walkthrough player lives right at the top of this page. You can pause, jump between chapters, or replay it whenever you like — or click \"Show First-Time Tour Again\" below.",
+    a: "A built-in smart helper with Auto Mode. Type requests like \"Add employee Sarah Kim as Designer in Engineering\", \"Approve all pending leaves\", \"Create department Marketing\", or \"Open attendance\" and watch it complete them right inside your workspace.",
   },
   {
     q: "How do I export my employee list or back up everything?",
-    a: "Go to Employees and click \"Export CSV\" to download a spreadsheet of your filtered employees. For a complete snapshot of all 9 modules, go to Settings and click \"Export Demo Data (JSON)\".",
-  },
-  {
-    q: "How do I deploy my own version with a cloud Postgres database?",
-    a: "Fork or import the repository on Vercel, create a free Supabase project, run the SQL migration included in supabase/migrations/, and add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Vercel Environment Variables.",
+    a: "Open Employees and click \"Export CSV\" for a filtered spreadsheet, or visit Settings and click \"Export Workspace Data (JSON)\" for a complete snapshot.",
   },
 ];
 
 export default function GuidePage() {
   const { showToast } = useToast();
+  const [selectedId, setSelectedId] = useState(VIDEO_LIBRARY[0].id);
+  const [category, setCategory] = useState<"All" | VideoCourse["category"]>("All");
   const [search, setSearch] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  const selectedCourse =
+    VIDEO_LIBRARY.find((c) => c.id === selectedId) || VIDEO_LIBRARY[0];
+
+  const filteredVideos = VIDEO_LIBRARY.filter(
+    (v) => category === "All" || v.category === category
+  );
 
   const filteredFaqs = FAQS.filter(
     (item) =>
@@ -152,9 +165,13 @@ export default function GuidePage() {
   return (
     <div className="space-y-8 animate-fade-in">
       <PageHeader
-        title="Guide, Walkthrough & FAQ"
-        description="Learn how the Admin Dashboard works, watch the interactive walkthrough, and get quick answers."
-        badge={<Badge variant="purple" dot>Start Here</Badge>}
+        title="Video Library, Guide & FAQ"
+        description="Complete narrated walkthrough videos for every role dashboard, specialist workspace, security layer, and HR module."
+        badge={
+          <Badge variant="purple" dot>
+            {VIDEO_LIBRARY.length} Walkthrough Videos
+          </Badge>
+        }
         actions={
           <Button variant="secondary" onClick={handleResetTour}>
             <RotateCcw className="h-4 w-4" />
@@ -163,18 +180,115 @@ export default function GuidePage() {
         }
       />
 
-      {/* Interactive Video-Style Walkthrough */}
-      <ExplainerPlayer autoPlay={false} />
+      {/* Active Featured Video Player */}
+      <div id="video-player-stage" className="scroll-mt-20">
+        <ExplainerPlayer key={selectedCourse.id} course={selectedCourse} autoPlay={false} />
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+          <span className="inline-flex items-center gap-1.5">
+            <Volume2 className="h-3.5 w-3.5 text-violet-600" />
+            Tip: Turn on <strong className="text-slate-700">Voice ON</strong> inside the player for spoken narration.
+          </span>
+          <span>
+            Now selected: <strong className="text-slate-800">{selectedCourse.title}</strong>
+          </span>
+        </div>
+      </div>
+
+      {/* Filterable Video Library Grid */}
+      <section className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-xl font-extrabold text-slate-900 tracking-tight">
+              All Explanation Videos ({VIDEO_LIBRARY.length})
+            </h2>
+            <p className="text-sm text-slate-500">
+              Click any guide below to load and play it in the main video player above.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
+                  category === cat
+                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs"
+                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                )}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filteredVideos.map((vid) => {
+            const active = vid.id === selectedCourse.id;
+            const style = ACCENT_STYLES[vid.accent];
+            return (
+              <button
+                key={vid.id}
+                type="button"
+                onClick={() => {
+                  setSelectedId(vid.id);
+                  document
+                    .getElementById("video-player-stage")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className={cn(
+                  "group flex flex-col justify-between rounded-2xl border p-4 text-left transition-all cursor-pointer",
+                  active
+                    ? "border-violet-400 bg-violet-50/60 ring-2 ring-violet-500/15 shadow-md"
+                    : "border-slate-200/85 bg-white hover:border-violet-200 hover:shadow-md"
+                )}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      className={cn(
+                        "inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-transform group-hover:scale-105",
+                        active ? "bg-violet-600 text-white border-violet-600" : `${style.softBg} ${style.text} ${style.border}`
+                      )}
+                    >
+                      <Play className="h-4 w-4 ml-0.5" />
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={vid.accent}>{vid.category}</Badge>
+                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
+                        {vid.durationLabel}
+                      </span>
+                    </div>
+                  </div>
+                  <h3 className="mt-3 text-sm font-bold text-slate-900">{vid.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-2">
+                    {vid.summary}
+                  </p>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] font-semibold">
+                  <span className={active ? "text-violet-700" : "text-slate-500"}>
+                    {active ? "Loaded in player" : `${vid.scenes.length} chapters`}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-violet-600">
+                    Watch <ArrowRight className="h-3 w-3" />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Admin Dashboard Module Guide */}
       <section className="space-y-4">
         <div>
           <h2 className="font-display text-xl font-extrabold text-slate-900 tracking-tight">
-            Admin Dashboard — Everything Included
+            Core HRMS Modules
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Jump into any of the 9 modules below or ask the{" "}
-            <strong className="text-violet-700">PeopleFlow Team</strong> assistant in the bottom-right corner to navigate and act for you.
+            Jump into any module directly or ask the{" "}
+            <strong className="text-violet-700">PeopleFlow Team</strong> assistant in the bottom-right corner.
           </p>
         </div>
 
@@ -207,28 +321,26 @@ export default function GuidePage() {
         </div>
       </section>
 
-      {/* Team Assistant Tip Card */}
+      {/* Assistant Highlight */}
       <Card className="bg-gradient-to-br from-violet-50 via-indigo-50/70 to-blue-50/70 border-violet-200/80">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-md">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Try the built-in PeopleFlow Team Assistant (Auto Mode)
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-600 max-w-2xl">
-                Click the purple <strong>PeopleFlow Team</strong> bubble in the bottom-right corner and try typing:{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[11px] font-mono text-violet-700">
-                  Add employee Alex Rivera as Designer in Engineering
-                </code>{" "}
-                or{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[11px] font-mono text-violet-700">
-                  Approve all pending leaves
-                </code>.
-              </p>
-            </div>
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-md">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              Try the built-in PeopleFlow Team Assistant (Auto Mode)
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-600 max-w-2xl">
+              Open the <strong>PeopleFlow Team</strong> bubble at the bottom right and try:{" "}
+              <code className="rounded bg-white px-1.5 py-0.5 text-[11px] font-mono text-violet-700">
+                Add employee Alex Rivera as Designer in Engineering
+              </code>{" "}
+              or{" "}
+              <code className="rounded bg-white px-1.5 py-0.5 text-[11px] font-mono text-violet-700">
+                Approve all pending leaves
+              </code>.
+            </p>
           </div>
         </div>
       </Card>
@@ -237,7 +349,7 @@ export default function GuidePage() {
       <Card>
         <CardHeader
           title="Frequently Asked Questions"
-          description="Quick answers about free access, privacy, features, and automation"
+          description="Answers about video narration, security, roles, backups, and Auto Mode"
           action={
             <div className="w-56 hidden sm:block">
               <Input
@@ -259,7 +371,6 @@ export default function GuidePage() {
             className="h-9 text-xs"
           />
         </div>
-
         <div className="divide-y divide-slate-100">
           {filteredFaqs.length === 0 ? (
             <p className="py-6 text-center text-xs text-slate-500">
