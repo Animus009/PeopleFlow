@@ -33,7 +33,9 @@ function LoginForm() {
     }
 
     if (!configured) {
+      document.cookie = "pf_entered=1; path=/; max-age=2592000; samesite=lax";
       router.push(nextPath.startsWith("/") ? nextPath : "/");
+      router.refresh();
       return;
     }
 
@@ -158,7 +160,11 @@ function LoginForm() {
             variant="secondary"
             size="lg"
             className="w-full h-11 text-sm font-semibold"
-            onClick={() => router.push("/")}
+            onClick={() => {
+              document.cookie = "pf_entered=1; path=/; max-age=2592000; samesite=lax";
+              router.push(nextPath.startsWith("/") ? nextPath : "/");
+              router.refresh();
+            }}
           >
             Enter Free Workspace — No Sign-Up
             <ArrowRight className="h-4 w-4 text-emerald-600" />

@@ -13,6 +13,7 @@ import {
   Sun,
   FolderOpen,
   Settings,
+  BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
   Sparkles,
@@ -44,6 +45,7 @@ const NAV_GROUPS = [
     label: "Organization",
     items: [
       { label: "Documents", href: "/documents", icon: FolderOpen, color: "text-sky-600 bg-sky-100/90", rail: "bg-sky-600" },
+      { label: "Guide & FAQ", href: "/guide", icon: BookOpen, color: "text-fuchsia-600 bg-fuchsia-100/90", rail: "bg-fuchsia-600" },
       { label: "Settings", href: "/settings", icon: Settings, color: "text-slate-700 bg-slate-200/80", rail: "bg-slate-600" },
     ],
   },

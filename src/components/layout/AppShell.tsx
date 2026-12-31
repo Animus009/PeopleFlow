@@ -7,6 +7,8 @@ import { TopNav } from "./TopNav";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
+import { WelcomeTourModal } from "@/components/guide/WelcomeTourModal";
+import { TeamAssistant } from "@/components/assistant/TeamAssistant";
 
 const AUTH_ROUTES = ["/login", "/signup"];
 
@@ -80,6 +82,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
       </div>
+      {isLoaded && (
+        <>
+          <WelcomeTourModal />
+          <TeamAssistant />
+        </>
+      )}
     </div>
   );
 }

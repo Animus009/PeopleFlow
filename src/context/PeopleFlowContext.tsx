@@ -29,12 +29,12 @@ interface PeopleFlowContextValue {
   exportAllData: () => string;
 
   // Employees
-  addEmployee: (emp: Omit<Employee, "id">) => Employee;
+  addEmployee: (emp: Omit<Employee, "id">, actor?: string) => Employee;
   updateEmployee: (id: string, patch: Partial<Employee>) => void;
   deleteEmployee: (id: string) => void;
 
   // Departments
-  addDepartment: (dept: Omit<Department, "id" | "createdAt">) => Department;
+  addDepartment: (dept: Omit<Department, "id" | "createdAt">, actor?: string) => Department;
   updateDepartment: (id: string, patch: Partial<Department>) => void;
   deleteDepartment: (id: string) => void;
 
@@ -63,7 +63,7 @@ interface PeopleFlowContextValue {
   assignEmployeeShift: (employeeId: string, shiftId: string | undefined) => void;
 
   // Holidays
-  addHoliday: (holiday: Omit<Holiday, "id">) => Holiday;
+  addHoliday: (holiday: Omit<Holiday, "id">, actor?: string) => Holiday;
   updateHoliday: (id: string, patch: Partial<Holiday>) => void;
   deleteHoliday: (id: string) => void;
 
@@ -182,7 +182,7 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
 
   // Employees
   const addEmployee = useCallback(
-    (emp: Omit<Employee, "id">) => {
+    (emp: Omit<Employee, "id">, actor = "Admin") => {
       const created: Employee = { ...emp, id: generateId("emp") };
       commit((prev) => ({
         ...prev,
@@ -191,7 +191,7 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
           makeActivity(
             "employee",
             "added new employee",
-            "Admin (Demo)",
+            actor,
             `${created.firstName} ${created.lastName}`,
             "purple"
           ),
@@ -256,7 +256,7 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
 
   // Departments
   const addDepartment = useCallback(
-    (dept: Omit<Department, "id" | "createdAt">) => {
+    (dept: Omit<Department, "id" | "createdAt">, actor = "Admin") => {
       const created: Department = {
         ...dept,
         id: generateId("dept"),
@@ -266,7 +266,7 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
         ...prev,
         departments: [...prev.departments, created],
         activities: [
-          makeActivity("department", "created department", "Admin (Demo)", created.name, created.accent),
+          makeActivity("department", "created department", actor, created.name, created.accent),
           ...prev.activities.slice(0, 29),
         ],
       }));
@@ -522,13 +522,13 @@ export function PeopleFlowProvider({ children }: { children: React.ReactNode }) 
 
   // Holidays
   const addHoliday = useCallback(
-    (holiday: Omit<Holiday, "id">) => {
+    (holiday: Omit<Holiday, "id">, actor = "Admin") => {
       const created: Holiday = { ...holiday, id: generateId("hol") };
       commit((prev) => ({
         ...prev,
         holidays: [...prev.holidays, created].sort((a, b) => a.date.localeCompare(b.date)),
         activities: [
-          makeActivity("holiday", "added holiday", "Admin (Demo)", created.name, "purple"),
+          makeActivity("holiday", "added holiday", actor, created.name, "purple"),
           ...prev.activities.slice(0, 29),
         ],
       }));

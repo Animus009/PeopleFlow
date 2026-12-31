@@ -10,9 +10,20 @@ export async function updateSession(request: NextRequest) {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
-  // If Supabase is not configured yet (fresh clone / preview without env vars),
-  // allow browsing without crashing while keeping /login and /signup fully accessible.
+  // Free public mode (no Supabase env vars configured):
+  // Always land on /login first until the visitor enters the free workspace.
   if (!isSupabaseConfigured()) {
+    const hasEnteredFree = request.cookies.get("pf_entered")?.value === "1";
+
+    if (!hasEnteredFree && !isPublicPath) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      if (pathname !== "/") {
+        loginUrl.searchParams.set("next", pathname);
+      }
+      return NextResponse.redirect(loginUrl);
+    }
+
     return NextResponse.next({ request });
   }
 

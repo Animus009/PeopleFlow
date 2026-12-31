@@ -43,7 +43,9 @@ export default function SignupPage() {
     if (password.length < 8) return setError("Password must be at least 8 characters long.");
 
     if (!configured) {
+      document.cookie = "pf_entered=1; path=/; max-age=2592000; samesite=lax";
       router.push("/");
+      router.refresh();
       return;
     }
 
