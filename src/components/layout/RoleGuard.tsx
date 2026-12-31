@@ -25,7 +25,7 @@ export function RoleGuard({
   title?: string;
   children: React.ReactNode;
 }) {
-  const { role, roleInfo, hasHrOperations, isPlatformStaff, platformRole, can, setRole, toggleHrOperations } = useRole();
+  const { role, roleInfo, hasHrOperations, isPlatformStaff, platformRole, can } = useRole();
 
   const isTechTeam = platformRole === "technical_team" || role === "technical_team";
   const isSuperAdminOnly = allowedRoles.length === 1 && allowedRoles[0] === "super_admin";
@@ -96,19 +96,6 @@ export function RoleGuard({
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            {!roleAllowed && (
-              <Button
-                variant="secondary"
-                onClick={() => setRole(allowedRoles[0])}
-              >
-                Preview as {ROLE_DEFINITIONS[allowedRoles[0]].label} (Demo)
-              </Button>
-            )}
-            {roleAllowed && !opsAllowed && (
-              <Button variant="secondary" onClick={toggleHrOperations}>
-                Enable hr_operations (Demo)
-              </Button>
-            )}
           </div>
         </div>
       </Card>

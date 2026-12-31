@@ -59,8 +59,8 @@ export const ROLE_DEFINITIONS: Record<PlatformRole, RoleDefinition> = {
     accent: "purple",
     badgeGradient: "from-violet-600 to-fuchsia-600",
     defaultHrOperations: false,
-    demoUserName: "Aniket Mukherjee",
-    demoUserEmail: "aniketmukherjee988@gmail.com",
+    demoUserName: "Platform Admin",
+    demoUserEmail: "admin@peopleflow.app",
   },
   technical_team: {
     id: "technical_team",
@@ -512,13 +512,6 @@ export function getNavForRole(role: PlatformRole, hasHrOperations: boolean): Nav
           ...(hasHrOperations
             ? [{ label: "HR Operations", href: "/operations", iconKey: "operations" as const, color: "text-fuchsia-600 bg-fuchsia-100/90", rail: "bg-fuchsia-600", badgeKey: "openOps" as const }]
             : []),
-        ],
-      },
-      {
-        label: "Platform Support",
-        items: [
-          { label: "Super Admin", href: "/super-admin", iconKey: "shield", color: "text-violet-600 bg-violet-100/90", rail: "bg-violet-600" },
-          { label: "Technical Team", href: "/technical-team", iconKey: "operations", color: "text-cyan-600 bg-cyan-100/90", rail: "bg-cyan-600" },
         ],
       },
       {

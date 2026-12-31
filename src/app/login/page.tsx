@@ -95,7 +95,7 @@ function LoginForm() {
       )}
 
       {error && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+        <div role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
           <span>{error}</span>
         </div>
@@ -112,7 +112,6 @@ function LoginForm() {
               id="email"
               type="email"
               autoComplete="email"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@gmail.com or name@company.com"
@@ -133,7 +132,6 @@ function LoginForm() {
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
