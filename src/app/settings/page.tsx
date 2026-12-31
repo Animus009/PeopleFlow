@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Save, RotateCcw, Download, Database, Bell, Building2, ShieldAlert } from "lucide-react";
+import { Save, RotateCcw, Download, Database, Bell, Building2, CheckCircle2 } from "lucide-react";
 import { usePeopleFlow } from "@/context/PeopleFlowContext";
 import { useToast } from "@/context/ToastContext";
 import type { WorkspaceSettings } from "@/types";
@@ -97,8 +97,8 @@ function SettingsForm() {
     <div className="space-y-6 animate-fade-in">
       <PageHeader
         title="Settings"
-        description="Configure organization details, notifications, and local prototype data."
-        badge={<Badge variant="amber">Prototype Config</Badge>}
+        description="Configure organization details, notifications, and workspace data backup."
+        badge={<Badge variant="emerald" dot>Auto-Saved</Badge>}
       />
 
       <form onSubmit={handleSave} className="grid grid-cols-1 gap-5 lg:grid-cols-3" noValidate>
@@ -226,18 +226,18 @@ function SettingsForm() {
         <div className="space-y-5 lg:col-span-1">
           <Card>
             <CardHeader
-              title="Demo Data & Persistence"
-              description="Frontend prototype storage controls"
+              title="Data &amp; Storage"
+              description="Your records are saved automatically"
               action={<Database className="h-4 w-4 text-violet-500" />}
             />
-            <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 text-xs text-amber-900 leading-relaxed">
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 leading-relaxed">
               <div className="flex items-center gap-1.5 font-semibold mb-1">
-                <ShieldAlert className="h-4 w-4 text-amber-600" />
-                Prototype Notice
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                Saved Automatically
               </div>
-              This is a working frontend prototype. There is no live backend, no real authentication,
-              and no external API or payment gateway connected. All data is clearly fictional demo
-              data persisted in your browser&apos;s <code className="font-mono">localStorage</code>.
+              Every employee, department, leave decision, attendance log, shift, holiday, and
+              document change is saved automatically in your browser storage so you can close the
+              tab and see all your data again when you return.
             </div>
 
             <dl className="mt-4 space-y-2.5 text-xs">
@@ -266,7 +266,7 @@ function SettingsForm() {
             <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4">
               <Button variant="secondary" className="w-full" onClick={handleExport}>
                 <Download className="h-4 w-4" />
-                Export Demo Data (JSON)
+                Export Workspace Data (JSON)
               </Button>
               <Button
                 variant="danger"
@@ -274,7 +274,7 @@ function SettingsForm() {
                 onClick={() => setResetConfirmOpen(true)}
               >
                 <RotateCcw className="h-4 w-4" />
-                Reset Demo Data
+                Reset Sample Data
               </Button>
             </div>
           </Card>
@@ -288,7 +288,7 @@ function SettingsForm() {
           resetDemoData();
           showToast("Demo data restored", "info", "All records were reset to default seed data.");
         }}
-        title="Reset all demo data?"
+        title="Reset sample data?"
         message="This will erase any employees, departments, leave decisions, or settings you edited and restore the original PeopleFlow sample dataset."
         confirmLabel="Reset Everything"
       />

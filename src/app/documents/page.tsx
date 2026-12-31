@@ -256,7 +256,7 @@ export default function DocumentsPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Add Document Record"
-        description="Prototype mode stores document metadata locally — no files are uploaded to external servers."
+        description="Document metadata is saved in your browser so you can view and manage it anytime."
         size="md"
         footer={
           <>
@@ -377,7 +377,7 @@ export default function DocumentsPage() {
               </div>
               <div>
                 <dt className="text-slate-400">Storage Mode</dt>
-                <dd className="font-semibold text-amber-700 mt-0.5">Browser localStorage (demo)</dd>
+                <dd className="font-semibold text-emerald-700 mt-0.5">Saved in browser storage</dd>
               </div>
             </dl>
           </div>
